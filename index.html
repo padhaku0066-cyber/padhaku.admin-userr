@@ -1508,6 +1508,443 @@ body {
     background: linear-gradient(90deg, #1a73e8, #60a5fa);
     border-radius: 2px;
 }
+        /* ============================================================
+   PREMIUM SCHOOL THEME (Ultimate Attractive Upgrade)
+   Royal Blue + Emerald + Gold
+   ============================================================ */
+
+:root {
+    /* Main Brand Colors */
+    --brand-primary: #2563eb;      /* Royal Blue */
+    --brand-primary-dark: #1e40af; /* Deep Royal */
+    --brand-primary-light: #dbeafe;/* Soft Blue BG */
+    
+    --brand-secondary: #10b981;    /* Emerald Green */
+    --brand-secondary-dark: #047857;
+    
+    --brand-accent: #f59e0b;       /* Warm Gold */
+    --brand-accent-light: #fef3c7;
+    
+    --brand-dark: #0f172a;         /* Rich Black for Text */
+    --brand-gray: #64748b;         /* Soft Gray */
+    --brand-bg: #f8fafc;           /* Very Light Blue-Gray */
+    
+    --gradient-main: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+    --gradient-gold: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+    --gradient-green: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+/* 1. GLOBAL BACKGROUND & TEXT */
+body {
+    background-color: var(--brand-bg) !important;
+    color: var(--brand-dark) !important;
+}
+
+/* 2. NAVBAR - Premium Glass Effect */
+.navbar {
+    background: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    box-shadow: 0 4px 30px rgba(37, 99, 235, 0.08) !important;
+    border-bottom: 1px solid rgba(37, 99, 235, 0.1) !important;
+}
+
+/* Nav Links Hover */
+.nav-link:hover {
+    background: var(--brand-primary-light) !important;
+    color: var(--brand-primary) !important;
+}
+.nav-link.active {
+    background: var(--brand-primary) !important;
+    color: white !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3) !important;
+}
+
+/* Login Button */
+.login-btn {
+    background: var(--gradient-main) !important;
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4) !important;
+    border: none !important;
+}
+.login-btn:hover {
+    background: var(--brand-primary-dark) !important;
+    transform: translateY(-2px) !important;
+}
+
+/* Switch Button */
+.btn-switch {
+    background: var(--gradient-green) !important;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4) !important;
+}
+
+/* 3. HERO SECTION - Premium Gradient */
+.pw-hero {
+    background: linear-gradient(135deg, #ffffff 0%, #eff6ff 40%, #e0e7ff 100%) !important;
+    border-bottom: 1px solid rgba(37, 99, 235, 0.05) !important;
+    position: relative;
+    overflow: hidden;
+}
+.pw-hero::before {
+    content: '';
+    position: absolute;
+    top: -30%;
+    right: -10%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* Headings */
+.pw-heading-black {
+    color: var(--brand-dark) !important;
+}
+.pw-heading-blue {
+    background: var(--gradient-main);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 900;
+}
+
+/* Badge */
+.pw-badge {
+    background: white !important;
+    border: 1px solid var(--brand-primary-light) !important;
+    color: var(--brand-primary) !important;
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.1) !important;
+    font-weight: 700 !important;
+}
+
+/* Features Checkmark */
+.pw-check {
+    background: var(--brand-primary-light) !important;
+    color: var(--brand-primary) !important;
+    font-weight: 900 !important;
+}
+
+/* Main CTA Buttons */
+.pw-btn-primary {
+    background: var(--gradient-main) !important;
+    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35) !important;
+    border: none !important;
+    color: white !important;
+    position: relative;
+    overflow: hidden;
+}
+.pw-btn-primary::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%; width: 50%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: all 0.5s ease;
+}
+.pw-btn-primary:hover::after { left: 100%; }
+
+.pw-btn-secondary {
+    background: white !important;
+    color: var(--brand-primary) !important;
+    border: 2px solid var(--brand-primary) !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1) !important;
+}
+.pw-btn-secondary:hover {
+    background: var(--brand-primary) !important;
+    color: white !important;
+}
+
+/* 4. SEARCH BAR - Glowing */
+.search-bar {
+    background: white !important;
+    border: 2px solid transparent !important;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08) !important;
+    transition: all 0.3s ease !important;
+}
+.search-bar:focus-within {
+    border-color: var(--brand-primary) !important;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15), 0 10px 30px rgba(37, 99, 235, 0.1) !important;
+    transform: translateY(-2px);
+}
+.search-bar button {
+    background: var(--gradient-gold) !important;
+    color: #0f172a !important;
+    font-weight: 800 !important;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4) !important;
+}
+
+/* 5. STATS SECTION - Rich Colors */
+.pw-stats-section {
+    background: var(--gradient-main) !important;
+    box-shadow: 0 20px 40px rgba(37, 99, 235, 0.25) !important;
+    border-radius: 24px !important;
+    margin: 0 1rem !important;
+}
+.pw-stat-num {
+    color: #fbbf24 !important;
+    text-shadow: 0 2px 10px rgba(251, 191, 36, 0.4);
+}
+
+/* 6. QUICK ACCESS TILES - Attractive Cards */
+.pw-tile {
+    background: white !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04) !important;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+    position: relative;
+    overflow: hidden;
+}
+.pw-tile::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 4px;
+    background: var(--gradient-main);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+}
+.pw-tile:hover {
+    transform: translateY(-6px) !important;
+    box-shadow: 0 20px 40px rgba(37, 99, 235, 0.12) !important;
+    border-color: var(--brand-primary-light) !important;
+}
+.pw-tile:hover::before {
+    transform: scaleX(1);
+}
+.pw-tile:hover .pw-tile-icon {
+    transform: scale(1.15) rotate(-5deg) !important;
+    background: var(--brand-primary) !important;
+    color: white !important;
+}
+
+/* 7. CARDS - Generic Attractive */
+.card {
+    background: white !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04) !important;
+    border-radius: 20px !important;
+    transition: all 0.35s ease !important;
+}
+.card:hover {
+    box-shadow: 0 20px 40px rgba(37, 99, 235, 0.12) !important;
+    border-color: var(--brand-primary-light) !important;
+    transform: translateY(-4px) !important;
+}
+
+/* Card Icons */
+.card-icon {
+    background: var(--brand-primary-light) !important;
+    color: var(--brand-primary) !important;
+    border-radius: 14px !important;
+}
+
+/* Badges */
+.badge {
+    background: #f1f5f9 !important;
+    color: var(--brand-gray) !important;
+    font-weight: 700 !important;
+}
+.badge-gold {
+    background: var(--brand-accent-light) !important;
+    color: #b45309 !important;
+}
+.badge-navy {
+    background: var(--brand-primary) !important;
+    color: white !important;
+}
+
+/* 8. TABS - Modern Pill Style */
+.tab {
+    background: white !important;
+    border: 1px solid #e2e8f0 !important;
+    color: var(--brand-gray) !important;
+    font-weight: 600 !important;
+}
+.tab:hover {
+    background: var(--brand-primary-light) !important;
+    color: var(--brand-primary) !important;
+    border-color: var(--brand-primary-light) !important;
+}
+.tab.active {
+    background: var(--gradient-main) !important;
+    color: white !important;
+    border-color: transparent !important;
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3) !important;
+}
+
+/* 9. CTA CARD - Premium Look */
+.pw-cta-card {
+    background: var(--gradient-main) !important;
+    box-shadow: 0 20px 50px rgba(37, 99, 235, 0.3) !important;
+    border-radius: 30px !important;
+    position: relative;
+    overflow: hidden;
+}
+.pw-cta-card::before {
+    content: '';
+    position: absolute;
+    top: -50%; right: -20%;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(251, 191, 36, 0.25) 0%, transparent 70%);
+    border-radius: 50%;
+}
+.pw-cta-card h2 {
+    color: white !important;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+.pw-cta-card p {
+    color: rgba(255,255,255,0.9) !important;
+}
+.pw-cta-card .pw-btn-primary {
+    background: var(--gradient-gold) !important;
+    color: #0f172a !important;
+    box-shadow: 0 8px 25px rgba(245, 158, 11, 0.5) !important;
+}
+
+/* 10. FLOAT CARDS (Hero Side) - Glassmorphism */
+.pw-float-card {
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    box-shadow: 0 15px 35px rgba(15, 23, 42, 0.1) !important;
+    border-radius: 16px !important;
+}
+.pw-float-title {
+    color: var(--brand-dark) !important;
+    font-weight: 800 !important;
+}
+.pw-float-sub {
+    color: var(--brand-gray) !important;
+    font-weight: 600 !important;
+}
+
+/* 11. SPLASH SCREEN - Rich Dark Blue */
+.splash-screen {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #2563eb 100%) !important;
+}
+.splash-title {
+    color: white !important;
+    text-shadow: 0 4px 20px rgba(37, 99, 235, 0.5);
+}
+.splash-title span {
+    color: #fbbf24 !important;
+}
+.splash-card {
+    background: rgba(255,255,255,0.08) !important;
+    border: 2px solid rgba(255,255,255,0.15) !important;
+    backdrop-filter: blur(15px) !important;
+}
+.splash-card:hover {
+    background: rgba(255,255,255,0.15) !important;
+    border-color: #fbbf24 !important;
+    box-shadow: 0 20px 60px rgba(251, 191, 36, 0.3) !important;
+    transform: translateY(-8px) scale(1.02);
+}
+
+/* 12. FOOTER - Rich Dark */
+.footer {
+    background: #0f172a !important;
+    border-top: 4px solid var(--brand-primary) !important;
+    position: relative;
+}
+.footer::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 4px;
+    background: var(--gradient-main);
+}
+
+/* 13. MOBILE MENU - Attractive */
+.mobile-menu {
+    background: rgba(255, 255, 255, 0.98) !important;
+    backdrop-filter: blur(20px) !important;
+    border-bottom: 2px solid var(--brand-primary-light) !important;
+}
+.mobile-nav-link {
+    color: var(--brand-dark) !important;
+    font-weight: 600 !important;
+}
+.mobile-nav-link:hover {
+    background: var(--brand-primary-light) !important;
+    color: var(--brand-primary) !important;
+}
+
+/* 14. MODAL - Clean */
+.modal {
+    border-radius: 24px !important;
+    box-shadow: 0 25px 60px rgba(15, 23, 42, 0.25) !important;
+}
+.modal h2 {
+    color: var(--brand-primary) !important;
+}
+.form-input {
+    border: 2px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    transition: all 0.3s ease !important;
+}
+.form-input:focus {
+    border-color: var(--brand-primary) !important;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15) !important;
+}
+
+/* 15. Section Titles - Premium Underline */
+.section-title::after, 
+.pw-section-title::after {
+    background: var(--gradient-gold) !important;
+    height: 4px !important;
+    border-radius: 2px !important;
+}
+
+/* 16. SCROLLBAR - Brand Colored */
+::-webkit-scrollbar-thumb {
+    background: var(--brand-primary) !important;
+    border-radius: 8px !important;
+}
+::-webkit-scrollbar-track {
+    background: #f1f5f9 !important;
+}
+
+/* 17. TOAST - Attractive */
+.toast {
+    background: var(--brand-dark) !important;
+    border-left: 4px solid var(--brand-accent) !important;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2) !important;
+}
+
+/* 18. Global Link Transitions */
+a { transition: color 0.2s ease; }
+
+/* 19. Hamburger Menu - Colored */
+.hamburger {
+    background: var(--brand-primary-light) !important;
+}
+.hamburger span {
+    background: var(--brand-primary) !important;
+}
+
+/* 20. Stats Numbers Glow */
+.pw-stat {
+    position: relative;
+}
+.pw-stat::after {
+    content: '';
+    position: absolute;
+    bottom: -8px; left: 50%;
+    transform: translateX(-50%);
+    width: 30px; height: 3px;
+    background: #fbbf24;
+    border-radius: 2px;
+}
+
+/* Mobile Fixes for Theme */
+@media (max-width: 768px) {
+    .pw-hero {
+        background: linear-gradient(160deg, #eff6ff 0%, #e0e7ff 50%, #ffffff 100%) !important;
+    }
+    .pw-stats-section {
+        margin: 0 0.75rem !important;
+        border-radius: 20px !important;
+    }
+}
     </style>
 </head>
 <body>
