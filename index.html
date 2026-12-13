@@ -2562,11 +2562,14 @@ body {
     `).join('');
 
     container.innerHTML = `
+           container.innerHTML = `
         <section class="pw-hero">
             <div class="pw-hero-bg"></div>
             <div class="pw-hero-inner">
+                
+                <!-- Left Side Content -->
                 <div class="pw-hero-left">
-                    <div class="pw-badge">🏆 BBS Public School's Learning Platform </div>
+                    <div class="pw-badge">🏫 BBS Public School's Learning Platform</div>
                     <h1 class="pw-heading">
                         <span class="pw-heading-black">Learn Today.</span><br>
                         <span class="pw-heading-blue">Prepare for Tomorrow.</span>
@@ -2593,97 +2596,46 @@ body {
                         </div>
                     </div>
                 </div>
-<div class="pw-hero-right">
-    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; padding: 1rem;">
-        
-        <!-- Floating Badge 1 -->
-        <div style="background: white; padding: 0.6rem 1rem; border-radius: 50px; display: flex; align-items: center; gap: 0.5rem; box-shadow: 0 8px 20px rgba(0,0,0,0.1); margin-bottom: -15px; z-index: 10; position: relative;">
-            <div style="font-size: 1.2rem;">✅</div>
-            <div style="text-align: left;">
-                <div style="font-size: 0.8rem; font-weight: 800; color: #1e1b2e; line-height: 1.1;">100% Free</div>
-                <div style="font-size: 0.65rem; color: #78716c;">No hidden charges</div>
-            </div>
-        </div>
 
-        <!-- Main Premium Card -->
-        <div style="background: linear-gradient(135deg, #6d28d9 0%, #f97316 100%); border-radius: 24px; padding: 2rem 1.25rem; color: white; box-shadow: 0 20px 40px -10px rgba(109,40,217,0.4); position: relative; width: 100%; max-width: 360px; text-align: center; overflow: hidden; z-index: 5;">
-            
-            <!-- Decorative Circles -->
-            <div style="position:absolute; top:-40px; right:-40px; width:120px; height:120px; background:rgba(255,255,255,0.15); border-radius:50%;"></div>
-            <div style="position:absolute; bottom:-30px; left:-30px; width:90px; height:90px; background:rgba(255,255,255,0.1); border-radius:50%;"></div>
-            
-            <div style="position:relative; z-index:2;">
-                <div style="font-size: 2.5rem; margin-bottom: 0.5rem; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));">🎓</div>
-                <h3 style="font-size: 1.4rem; font-weight: 800; margin-bottom: 0.5rem; color: white; line-height: 1.2;">Your Learning<br>Journey Starts Here</h3>
-                <p style="color: rgba(255,255,255,0.9); font-size: 0.85rem; margin-bottom: 1.5rem; line-height: 1.4;">Everything you need to excel in your studies.</p>
-                
-                <!-- Stats Boxes -->
-                <div style="display: flex; gap: 0.75rem; justify-content: center;">
-                    <div style="background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); padding: 0.75rem; border-radius: 12px; flex: 1; border: 1px solid rgba(255,255,255,0.2);">
-                        <div style="font-size: 1.4rem; font-weight: 800; color: #fcd34d;">500+</div>
-                        <div style="font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.9; font-weight: 600;">Materials</div>
+                <!-- Right Side Content (Clean & Premium) -->
+                <div class="pw-hero-right">
+                    <div style="background: linear-gradient(135deg, #6d28d9 0%, #f97316 100%); border-radius: 24px; padding: 2.5rem 2rem; color: white; box-shadow: 0 20px 40px -10px rgba(109,40,217,0.4); position: relative; width: 100%; max-width: 400px; text-align: center; overflow: hidden;">
+                        
+                        <!-- Decorative Circles -->
+                        <div style="position:absolute; top:-40px; right:-40px; width:150px; height:150px; background:rgba(255,255,255,0.15); border-radius:50%;"></div>
+                        <div style="position:absolute; bottom:-30px; left:-30px; width:100px; height:100px; background:rgba(255,255,255,0.1); border-radius:50%;"></div>
+                        
+                        <div style="position:relative; z-index:2;">
+                            <div style="font-size: 3.5rem; margin-bottom: 1rem; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));">🎓</div>
+                            
+                            <h3 style="font-size: 1.6rem; font-weight: 800; margin-bottom: 0.5rem; color: white; line-height: 1.2;">Your Learning<br>Journey Starts Here</h3>
+                            <p style="color: rgba(255,255,255,0.9); font-size: 0.95rem; margin-bottom: 2rem; line-height: 1.4;">Everything you need to excel in your studies.</p>
+                            
+                            <!-- Clean Stats Grid -->
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <div style="background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); padding: 1rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.2);">
+                                    <div style="font-size: 1.8rem; font-weight: 900; color: #fcd34d;">500+</div>
+                                    <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.9; font-weight: 600;">Materials</div>
+                                </div>
+                                <div style="background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); padding: 1rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.2);">
+                                    <div style="font-size: 1.8rem; font-weight: 900; color: #fcd34d;">50+</div>
+                                    <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.9; font-weight: 600;">Exams</div>
+                                </div>
+                                <div style="background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); padding: 1rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.2);">
+                                    <div style="font-size: 1.8rem; font-weight: 900; color: #fcd34d;">100%</div>
+                                    <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.9; font-weight: 600;">Free</div>
+                                </div>
+                                <div style="background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); padding: 1rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.2);">
+                                    <div style="font-size: 1.8rem; font-weight: 900; color: #fcd34d;">10K+</div>
+                                    <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.9; font-weight: 600;">Students</div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div style="background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); padding: 0.75rem; border-radius: 12px; flex: 1; border: 1px solid rgba(255,255,255,0.2);">
-                        <div style="font-size: 1.4rem; font-weight: 800; color: #fcd34d;">50+</div>
-                        <div style="font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.9; font-weight: 600;">Exams</div>
-                    </div>
                 </div>
-            </div>
-        </div>
 
-        <!-- Floating Badge 2 -->
-        <div style="background: white; padding: 0.6rem 1rem; border-radius: 50px; display: flex; align-items: center; gap: 0.5rem; box-shadow: 0 8px 20px rgba(0,0,0,0.1); margin-top: -15px; z-index: 10; position: relative;">
-            <div style="font-size: 1.2rem;">🏆</div>
-            <div style="text-align: left;">
-                <div style="font-size: 0.8rem; font-weight: 800; color: #1e1b2e; line-height: 1.1;">Expert Teachers</div>
-                <div style="font-size: 0.65rem; color: #78716c;">Learn from the best</div>
             </div>
-        </div>
-
-    </div>
-</div>
-        <!-- Floating Badge 1 (Mobile Responsive) -->
-        <div style="position: absolute; top: 5%; right: 5%; background: white; padding: 0.5rem 0.75rem; border-radius: 12px; display: flex; align-items: center; gap: 0.5rem; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 3; animation: floatCard 4s ease-in-out infinite;">
-            <div style="font-size: 1.2rem;">✅</div>
-            <div style="text-align: left;">
-                <div style="font-size: 0.75rem; font-weight: 800; color: #1e1b2e;">100% Free</div>
-                <div style="font-size: 0.6rem; color: #78716c;">No hidden charges</div>
-            </div>
-        </div>
-
-        <!-- Floating Badge 2 (Mobile Responsive) -->
-        <div style="position: absolute; bottom: 5%; left: 5%; background: white; padding: 0.5rem 0.75rem; border-radius: 12px; display: flex; align-items: center; gap: 0.5rem; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 3; animation: floatCard 4s ease-in-out infinite; animation-delay: 1s;">
-            <div style="font-size: 1.2rem;">🏆</div>
-            <div style="text-align: left;">
-                <div style="font-size: 0.75rem; font-weight: 800; color: #1e1b2e;">Expert Teachers</div>
-                <div style="font-size: 0.6rem; color: #78716c;">Learn from the best</div>
-            </div>
-        </div>
-
-    </div>
-</div>
-            <!-- Floating Badges -->
-            <div class="pw-float-card" style="position:absolute; top: -20px; right: -20px; animation: floatCard 4s ease-in-out infinite;">
-                <div style="font-size: 1.5rem;">✅</div>
-                <div>
-                    <div style="font-size: 0.85rem; font-weight: 800; color: #1a1a2e;">100% Free</div>
-                    <div style="font-size: 0.65rem; color: #6b7280;">No hidden charges</div>
-                </div>
-            </div>
-
-            <div class="pw-float-card" style="position:absolute; bottom: -15px; left: -20px; animation: floatCard 4s ease-in-out infinite; animation-delay: 1s;">
-                <div style="font-size: 1.5rem;">🏆</div>
-                <div>
-                    <div style="font-size: 0.85rem; font-weight: 800; color: #1a1a2e;">Expert Teachers</div>
-                    <div style="font-size: 0.65rem; color: #6b7280;">Learn from the best</div>
-                </div>
-            </div>
-
-            <!-- Books Icon -->
-            <div style="position: absolute; top: 50%; right: -40px; transform: translateY(-50%); font-size: 4rem; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.2)); animation: floatY 3s ease-in-out infinite;">📚</div>
-        </div>
-    </div>
-</div>
+        </section>
         </section>
 
         <section class="pw-stats-section">
