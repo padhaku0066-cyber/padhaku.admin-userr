@@ -1560,40 +1560,6 @@ body {
         </div>
     </footer>
 
-    <div class="modal-overlay hidden" id="loginModal">
-        <div class="modal">
-            <button class="modal-close" onclick="closeLogin()">&times;</button>
-            <h2 style="margin-bottom:1.5rem;">Student Login</h2>
-            <div id="loginStep1">
-                <p style="color:var(--gray-500); margin-bottom:1.5rem;">Enter your mobile number to continue</p>
-                <div class="form-group">
-                    <label>Mobile Number</label>
-                    <input type="tel" class="form-input" id="mobileNumber" placeholder="10-digit mobile number" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
-                </div>
-                <button class="btn btn-gold" style="width:100%;" onclick="sendOTP()">Send OTP</button>
-                <p style="margin-top:1rem; font-size:0.875rem; color:var(--gray-500); text-align:center;">Demo: OTP 123456</p>
-            </div>
-            <div id="loginStep2" class="hidden">
-                <div class="form-group">
-                    <label>Enter OTP</label>
-                    <input type="text" class="form-input" id="otpInput" placeholder="6-digit OTP" maxlength="6" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
-                    <p style="margin-top:0.5rem; font-size:0.875rem; color:var(--gold-600); font-weight:600;">Demo OTP: 123456</p>
-                </div>
-                <button class="btn btn-gold" style="width:100%;" onclick="verifyOTP()">Verify & Login</button>
-                <button class="btn btn-outline" style="width:100%; margin-top:0.5rem; color:var(--navy-700); border-color:var(--navy-200);" onclick="backToStep1()">Back</button>
-            </div>
-            <div id="loginStep3" class="hidden">
-                <div style="text-align:center; padding:2rem 0;">
-                    <div style="font-size:4rem; margin-bottom:1rem;">✅</div>
-                    <h3>Login Successful!</h3>
-                    <button class="btn btn-gold" style="width:100%; margin-top:1rem;" onclick="closeLogin(); navigate('dashboard')">Go to Dashboard</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="toast hidden" id="toast"></div>
-
     <script>
     // ==================== SUPABASE ====================
     const SUPABASE_URL = 'https://ozrvpbziwpkfkejafjnm.supabase.co';
