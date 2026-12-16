@@ -1808,15 +1808,45 @@ body {
         }
     }
 
+function toggleProfileMenu() {
+        document.getElementById('profileDropdown')?.classList.toggle('hidden');
+    }
+
     function updateNavbar() {
         const navLinks = document.getElementById('navLinks');
         const mobileMenu = document.getElementById('mobileMenu');
+        const myClassNum = parseInt(String(studentProfile?.student_class || '').replace(/\D/g, ''), 10);
+        const isSenior = (myClassNum === 11 || myClassNum === 12);
+
+        const profileDropdownHtml = `
+            <div style="position:relative; display:inline-block;">
+                <button class="btn btn-navy" style="padding:0.45rem 0.95rem; font-size:0.82rem; border-radius:999px;" onclick="toggleProfileMenu()">
+                    👤 ${esc(studentProfile?.full_name?.split(' ')[0] || 'Profile')} (${esc(studentProfile?.student_class || '')}) ▾
+                </button>
+                <div id="profileDropdown" class="hidden" style="position:absolute; right:0; top:115%; background:#fff; border:1px solid var(--navy-100); border-radius:12px; box-shadow:var(--shadow-lg); min-width:220px; z-index:500; padding:0.5rem;">
+                    <div style="padding:0.6rem 0.75rem; border-bottom:1px solid var(--gray-200); font-size:0.82rem;">
+                        <strong>${esc(studentProfile?.full_name || 'Student')}</strong><br>
+                        <span style="color:var(--gray-500); font-size:0.75rem;">${esc(studentProfile?.email || '')}</span><br>
+                        <span class="badge badge-gold" style="margin-top:4px;">${esc(studentProfile?.student_class || '')} ${studentProfile?.stream ? '• ' + esc(studentProfile.stream) : ''}</span>
+                    </div>
+                    <a class="mobile-nav-link" onclick="navigate('dashboard'); toggleProfileMenu()">📊 Student Dashboard</a>
+                    <a class="mobile-nav-link" style="color:#ef4444;" onclick="logout()">🚪 Logout</a>
+                </div>
+            </div>
+        `;
 
         if (currentMode === 'study') {
+            const classNavDesktop = isSenior
+                ? `<a class="nav-link" data-page="classes11" onclick="navigate('classes11')">${esc(studentProfile?.student_class || 'Class 11–12')}</a>`
+                : `<a class="nav-link" data-page="classes" onclick="navigate('classes')">${esc(studentProfile?.student_class || 'My Class')}</a>`;
+
+            const classNavMobile = isSenior
+                ? `<a class="mobile-nav-link" onclick="navigate('classes11'); toggleMobileMenu()">${esc(studentProfile?.student_class || 'Class 11–12')}</a>`
+                : `<a class="mobile-nav-link" onclick="navigate('classes'); toggleMobileMenu()">${esc(studentProfile?.student_class || 'My Class')}</a>`;
+
             navLinks.innerHTML = `
                 <a class="nav-link active" data-page="home" onclick="navigate('home')">Home</a>
-                <a class="nav-link" data-page="classes" onclick="navigate('classes')">Classes 1–10</a>
-                <a class="nav-link" data-page="classes11" onclick="navigate('classes11')">Classes 11–12</a>
+                ${classNavDesktop}
                 <a class="nav-link" data-page="exams" onclick="navigate('exams')">Competitive Exams</a>
                 <a class="nav-link" data-page="news" onclick="navigate('news')">News</a>
                 <a class="nav-link" data-page="current-affairs" onclick="navigate('current-affairs')">Current Affairs</a>
@@ -1825,13 +1855,16 @@ body {
                 <a class="nav-link" data-page="roadmaps" onclick="navigate('roadmaps')">Roadmaps</a>
                 <a class="nav-link" data-page="about-padhaku" onclick="navigate('about-padhaku')">About Padhaku</a>
                 <a class="nav-link" data-page="search" onclick="navigate('search')">🔍 Search</a>
-                <button class="login-btn" onclick="openLogin()">Student Login</button>
-                <button class="btn-switch" onclick="switchMode('skill')">🚀 Switch to Skill</button>
+                <button class="btn-switch" onclick="switchMode('skill')">🚀 Skill Mode</button>
+                ${profileDropdownHtml}
             `;
             mobileMenu.innerHTML = `
+                <div style="padding:0.75rem 1rem; background:var(--navy-50); border-radius:10px; margin-bottom:0.5rem;">
+                    <strong>👤 ${esc(studentProfile?.full_name || 'Student')}</strong> • <span class="badge badge-gold">${esc(studentProfile?.student_class || '')}</span>
+                </div>
                 <a class="mobile-nav-link" onclick="navigate('home'); toggleMobileMenu()">Home</a>
-                <a class="mobile-nav-link" onclick="navigate('classes'); toggleMobileMenu()">Classes 1–10</a>
-                <a class="mobile-nav-link" onclick="navigate('classes11'); toggleMobileMenu()">Classes 11–12</a>
+                <a class="mobile-nav-link" onclick="navigate('dashboard'); toggleMobileMenu()">📊 Student Dashboard</a>
+                ${classNavMobile}
                 <a class="mobile-nav-link" onclick="navigate('exams'); toggleMobileMenu()">Competitive Exams</a>
                 <a class="mobile-nav-link" onclick="navigate('news'); toggleMobileMenu()">News</a>
                 <a class="mobile-nav-link" onclick="navigate('current-affairs'); toggleMobileMenu()">Current Affairs</a>
@@ -1840,8 +1873,8 @@ body {
                 <a class="mobile-nav-link" onclick="navigate('roadmaps'); toggleMobileMenu()">Roadmaps</a>
                 <a class="mobile-nav-link" onclick="navigate('about-padhaku'); toggleMobileMenu()">About Padhaku</a>
                 <a class="mobile-nav-link" onclick="navigate('search'); toggleMobileMenu()">🔍 Search</a>
-                <button class="login-btn" style="width:100%; margin-top:0.5rem;" onclick="openLogin(); toggleMobileMenu()">Student Login</button>
                 <button class="btn-switch" style="width:100%; margin-top:0.5rem;" onclick="switchMode('skill'); toggleMobileMenu()">🚀 Switch to Skill</button>
+                <button class="login-btn" style="width:100%; margin-top:0.5rem;" onclick="logout()">🚪 Logout</button>
             `;
         } else {
             navLinks.innerHTML = `
@@ -1850,21 +1883,21 @@ body {
                 <a class="nav-link" data-page="skill-resources" onclick="navigate('skill-resources')">Resources</a>
                 <a class="nav-link" data-page="about-skills" onclick="navigate('about-skills')">About Skills</a>
                 <a class="nav-link" data-page="search" onclick="navigate('search')">🔍 Search</a>
-                <button class="login-btn" onclick="openLogin()">Student Login</button>
-                <button class="btn-switch skill-mode" onclick="switchMode('study')">📚 Switch to Study</button>
+                <button class="btn-switch skill-mode" onclick="switchMode('study')">📚 Study Mode</button>
+                ${profileDropdownHtml}
             `;
             mobileMenu.innerHTML = `
                 <a class="mobile-nav-link" onclick="navigate('skill-home'); toggleMobileMenu()">Skill Home</a>
+                <a class="mobile-nav-link" onclick="navigate('dashboard'); toggleMobileMenu()">📊 Student Dashboard</a>
                 <a class="mobile-nav-link" onclick="navigate('skill-categories'); toggleMobileMenu()">Categories</a>
                 <a class="mobile-nav-link" onclick="navigate('skill-resources'); toggleMobileMenu()">Resources</a>
                 <a class="mobile-nav-link" onclick="navigate('about-skills'); toggleMobileMenu()">About Skills</a>
                 <a class="mobile-nav-link" onclick="navigate('search'); toggleMobileMenu()">🔍 Search</a>
-                <button class="login-btn" style="width:100%; margin-top:0.5rem;" onclick="openLogin(); toggleMobileMenu()">Student Login</button>
                 <button class="btn-switch skill-mode" style="width:100%; margin-top:0.5rem;" onclick="switchMode('study'); toggleMobileMenu()">📚 Switch to Study</button>
+                <button class="login-btn" style="width:100%; margin-top:0.5rem;" onclick="logout()">🚪 Logout</button>
             `;
         }
     }
-
     function updateFooter() {
         const footerContent = document.getElementById('footerContent');
         if (currentMode === 'study') {
