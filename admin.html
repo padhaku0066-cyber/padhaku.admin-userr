@@ -1064,7 +1064,14 @@
     };
 
     // ==================== SUBJECTS ====================
-    const subjectManager = { structure: null, materials: [], classIndex: 0 };
+   // ==================== SUBJECTS ====================
+    const subjectManager = {
+        structure: null,
+        materials: [],
+        classIndex: 0,
+        streamIndex: null,
+        subjectIndex: null
+    };
 
     function subjectObject(value) {
         if (typeof value === 'string') return { name: value, chapters: [] };
@@ -1078,16 +1085,25 @@
     function normalizeAcademicStructure(structure) {
         const working = JSON.parse(JSON.stringify(structure || defaultStructure));
         working.classes = Array.isArray(working.classes) ? working.classes : [];
-        while (working.classes.length < 12) { const i = working.classes.length; working.classes.push({ id: i + 1, name: `Class ${i + 1}`, subjects: [] }); }
+        while (working.classes.length < 12) {
+            const i = working.classes.length;
+            working.classes.push({ id: i + 1, name: `Class ${i + 1}`, subjects: [] });
+        }
         working.classes.forEach((c, index) => {
-            c.id = c.id ?? index + 1; c.name = c.name || `Class ${index + 1}`;
+            c.id = c.id ?? index + 1;
+            c.name = c.name || `Class ${index + 1}`;
             c.subjects = Array.isArray(c.subjects) ? c.subjects.map(subjectObject) : [];
             const n = Number(String(c.name).match(/\d+/)?.[0] || c.id);
             if (n === 11 || n === 12) {
                 if (!Array.isArray(c.streams) || !c.streams.length) {
                     const globalStreams = Array.isArray(working.streams) ? working.streams : [];
-                    c.streams = globalStreams.map(stream => ({ name: stream.name, subjects: (stream.subjects || []).map(x => typeof x === 'string' ? { name:x, chapters:[] } : subjectObject(x)) }));
-                } else { c.streams = c.streams.map(streamObject); }
+                    c.streams = globalStreams.map(stream => ({
+                        name: stream.name,
+                        subjects: (stream.subjects || []).map(x => typeof x === 'string' ? { name: x, chapters: [] } : subjectObject(x))
+                    }));
+                } else {
+                    c.streams = c.streams.map(streamObject);
+                }
             }
         });
         if (!Array.isArray(working.streams)) working.streams = [];
@@ -1096,7 +1112,11 @@
 
     function classNumber(classData) { return Number(String(classData?.name || '').match(/\d+/)?.[0] || classData?.id || 0); }
     function isSeniorClass(classData) { const n = classNumber(classData); return n === 11 || n === 12; }
-    function getCurrentStreams(classData) { if (!isSeniorClass(classData)) return []; classData.streams = Array.isArray(classData.streams) ? classData.streams.map(streamObject) : []; return classData.streams; }
+    function getCurrentStreams(classData) {
+        if (!isSeniorClass(classData)) return [];
+        classData.streams = Array.isArray(classData.streams) ? classData.streams.map(streamObject) : [];
+        return classData.streams;
+    }
 
     function subjectResources(className, subjectName, chapter = null, streamName = null) {
         return (subjectManager.materials || []).filter(m =>
@@ -1109,146 +1129,606 @@
 
     function allChaptersFor(className, subject, streamName = null) {
         const set = new Set((subject.chapters || []).filter(Boolean).map(v => typeof v === 'string' ? v.trim() : String(v?.name || '').trim()).filter(Boolean));
-        subjectResources(className, subject.name, null, streamName).forEach(resource => { if (resource.chapter) set.add(String(resource.chapter).trim()); });
+        subjectResources(className, subject.name, null, streamName).forEach(resource => {
+            if (resource.chapter) set.add(String(resource.chapter).trim());
+        });
         return [...set];
     }
 
     async function loadSubjectManager() {
-        const structure = await getStructure(); const normalized = normalizeAcademicStructure(structure);
-        const { data, error } = await supabaseClient.from('materials').select('*').order('created_at', { ascending:false });
+        const structure = await getStructure();
+        const normalized = normalizeAcademicStructure(structure);
+        const { data, error } = await supabaseClient.from('materials').select('*').order('created_at', { ascending: false });
         if (error) throw error;
-        subjectManager.structure = normalized; subjectManager.materials = data || [];
-        if (subjectManager.classIndex >= normalized.classes.length) subjectManager.classIndex = 0;
+        subjectManager.structure = normalized;
+        subjectManager.materials = data || [];
+        if (subjectManager.classIndex >= normalized.classes.length) {
+            subjectManager.classIndex = 0;
+            subjectManager.streamIndex = null;
+            subjectManager.subjectIndex = null;
+        }
         if (JSON.stringify(structure) !== JSON.stringify(normalized)) await saveStructure(normalized);
+    }
+
+    function renderClassTabsHTML() {
+        const classes = subjectManager.structure?.classes || [];
+        return `
+            <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;">
+                ${classes.map((c, i) => `
+                    <button class="btn ${i === subjectManager.classIndex ? 'btn-primary' : 'btn-outline'} btn-sm"
+                            onclick="subjectSelectClass(${i})">${esc(c.name)}</button>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    function renderChaptersViewHTML({ className, subject, chapters, streamName = '', isStream = false }) {
+        const si = subjectManager.subjectIndex;
+        const stIdx = subjectManager.streamIndex;
+        const addChapterFn = isStream ? `subjectAddStreamChapter(${stIdx}, ${si})` : `subjectAddChapter(${si})`;
+
+        return `
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <button class="btn btn-outline btn-sm" onclick="subjectBackToSubjects()">← Back to Subjects</button>
+                        <h2 class="card-title" style="margin-top:.75rem;">
+                            ${esc(className)}${streamName ? ' → ' + esc(streamName) : ''} → ${esc(subject.name)}
+                        </h2>
+                        <p style="color:var(--gray-500);margin-top:.25rem;">Chapters list — yahan se chapter edit, delete aur resources add karein.</p>
+                    </div>
+                    <button class="btn btn-gold" onclick="${addChapterFn}">+ Add Chapter</button>
+                </div>
+
+                ${chapters.length ? chapters.map(ch => {
+                    const encodedCh = encodeURIComponent(ch);
+                    const chapterResources = subjectResources(className, subject.name, ch, streamName);
+                    const renameFn = isStream
+                        ? `subjectRenameStreamChapter(${stIdx}, ${si}, decodeURIComponent('${encodedCh}'))`
+                        : `subjectRenameChapter(${si}, decodeURIComponent('${encodedCh}'))`;
+                    const deleteFn = isStream
+                        ? `subjectDeleteStreamChapter(${stIdx}, ${si}, decodeURIComponent('${encodedCh}'))`
+                        : `subjectDeleteChapter(${si}, decodeURIComponent('${encodedCh}'))`;
+                    const addResFn = isStream
+                        ? `subjectAddStreamResource(${stIdx}, ${si}, decodeURIComponent('${encodedCh}'))`
+                        : `subjectAddResource(${si}, decodeURIComponent('${encodedCh}'))`;
+
+                    return `
+                        <div style="border:1px solid var(--navy-100);border-radius:12px;padding:14px;margin-bottom:12px;background:var(--white);">
+                            <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;">
+                                <div>
+                                    <strong style="font-size:1.05rem;">📖 ${esc(ch)}</strong>
+                                    <span class="badge" style="margin-left:.5rem;">${chapterResources.length} Resources</span>
+                                </div>
+                                <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
+                                    <button class="btn btn-outline btn-sm" onclick="${renameFn}">Edit Chapter</button>
+                                    <button class="btn btn-danger btn-sm" onclick="${deleteFn}">Delete Chapter</button>
+                                    <button class="btn btn-gold btn-sm" onclick="${addResFn}">+ Add Resource</button>
+                                </div>
+                            </div>
+
+                            ${chapterResources.length ? `
+                                <div style="margin-top:.75rem;display:grid;gap:.45rem;">
+                                    ${chapterResources.map(r => `
+                                        <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.55rem .75rem;background:var(--navy-50);border-radius:8px;flex-wrap:wrap;">
+                                            <span><strong>${esc(r.title)}</strong> <span class="badge">${esc(r.type || 'Resource')}</span></span>
+                                            <span style="display:flex;gap:.35rem;">
+                                                <button class="btn btn-outline btn-sm" onclick="subjectEditResource('${r.id}')">Edit</button>
+                                                <button class="btn btn-danger btn-sm" onclick="subjectDeleteResource('${r.id}')">Delete</button>
+                                            </span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : '<div style="margin-top:.6rem;color:var(--gray-500);font-size:.88rem;">No resources in this chapter yet.</div>'}
+                        </div>
+                    `;
+                }).join('') : '<div style="padding:2rem;text-align:center;color:var(--gray-500);">Is subject me abhi koi chapter nahi hai. "+ Add Chapter" par click karke add karein.</div>'}
+            </div>
+        `;
     }
 
     function renderStreamWiseClassEditor(container, currentClass) {
         const streams = getCurrentStreams(currentClass);
+
+        // Step 1: Stream selection
+        if (subjectManager.streamIndex === null || !streams[subjectManager.streamIndex]) {
+            subjectManager.streamIndex = null;
+            subjectManager.subjectIndex = null;
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">${esc(currentClass.name)} — Select Stream</h2>
+                            <p style="color:var(--gray-500);margin-top:.35rem;">Stream choose karein, fir uske subjects aur chapters manage karein.</p>
+                        </div>
+                        <button class="btn btn-gold" onclick="subjectAddStream()">+ Add Stream</button>
+                    </div>
+                    ${renderClassTabsHTML()}
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem;">
+                        ${streams.map((stream, i) => `
+                            <div class="card" style="border:1px solid var(--navy-100);cursor:pointer;margin:0;" onclick="subjectOpenStream(${i})">
+                                <div style="font-size:2rem;">🎓</div>
+                                <h3 style="margin:.5rem 0;">${esc(stream.name)}</h3>
+                                <p style="color:var(--gray-500);margin-bottom:.75rem;">${stream.subjects.length} Subjects</p>
+                                <span style="color:var(--gold-600);font-weight:700;">View Subjects →</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        const streamIndex = Number(subjectManager.streamIndex);
+        const stream = streams[streamIndex];
+
+        // Step 3: Subject selected -> Chapters list
+        if (subjectManager.subjectIndex !== null && stream.subjects[subjectManager.subjectIndex]) {
+            const sub = subjectObject(stream.subjects[subjectManager.subjectIndex]);
+            const chapters = allChaptersFor(currentClass.name, sub, stream.name);
+            container.innerHTML = renderChaptersViewHTML({
+                className: currentClass.name,
+                subject: sub,
+                chapters,
+                streamName: stream.name,
+                isStream: true
+            });
+            return;
+        }
+
+        // Step 2: Subjects list inside Stream
+        subjectManager.subjectIndex = null;
         container.innerHTML = `
             <div class="card">
-                <div class="card-header"><div><h2 class="card-title">${esc(currentClass.name)} — Stream Wise</h2><p style="color:var(--gray-500);margin-top:.35rem;">Choose a stream, then manage Subjects → Chapters → Resources.</p></div><button class="btn btn-gold" onclick="subjectAddStream()">+ Add Stream</button></div>
-                <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;">${subjectManager.structure.classes.map((c,i)=>`<button class="btn ${i===subjectManager.classIndex?'btn-primary':'btn-outline'} btn-sm" onclick="subjectSelectClass(${i})">${esc(c.name)}</button>`).join('')}</div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem;">
-                    ${streams.map((stream,i)=>`<div class="card" style="border:1px solid var(--navy-100);cursor:pointer;" onclick="subjectOpenStream(${i})"><div style="font-size:2rem;">🎓</div><h3 style="margin:.5rem 0;">${esc(stream.name)}</h3><p style="color:var(--gray-500);">${stream.subjects.length} Subjects</p><span style="color:var(--gold-600);font-weight:700;">Open Stream →</span></div>`).join('')}
+                <div class="card-header">
+                    <div>
+                        <button class="btn btn-outline btn-sm" onclick="subjectBackToStreams()">← Back to Streams</button>
+                        <h2 class="card-title" style="margin-top:.75rem;">${esc(currentClass.name)} → ${esc(stream.name)} (Subjects)</h2>
+                        <p style="color:var(--gray-500);margin-top:.25rem;">Kisi bhi subject par click karke uske chapters dekhein.</p>
+                    </div>
+                    <button class="btn btn-gold" onclick="subjectAddStreamSubject(${streamIndex})">+ Add Subject</button>
                 </div>
-            </div>`;
+                ${stream.subjects.length ? `
+                    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;">
+                        ${stream.subjects.map((raw, si) => {
+                            const sub = subjectObject(raw);
+                            const chapters = allChaptersFor(currentClass.name, sub, stream.name);
+                            const resCount = subjectResources(currentClass.name, sub.name, null, stream.name).length;
+                            return `
+                                <div class="card" style="border:1px solid var(--navy-100);cursor:pointer;margin:0;display:flex;flex-direction:column;justify-content:space-between;"
+                                     onclick="subjectOpenSubject(${si})">
+                                    <div>
+                                        <div style="font-size:1.75rem;">📚</div>
+                                        <h3 style="margin:.5rem 0 .25rem;">${esc(sub.name)}</h3>
+                                        <p style="color:var(--gray-500);font-size:.88rem;margin-bottom:.75rem;">${chapters.length} Chapters • ${resCount} Resources</p>
+                                    </div>
+                                    <div>
+                                        <div style="color:var(--gold-600);font-weight:700;margin-bottom:.75rem;">Open Chapters →</div>
+                                        <div style="display:flex;gap:.4rem;border-top:1px solid var(--gray-200);padding-top:.65rem;">
+                                            <button class="btn btn-outline btn-sm" style="flex:1;" onclick="event.stopPropagation();subjectPromptRenameStreamSubject(${streamIndex}, ${si})">Rename</button>
+                                            <button class="btn btn-danger btn-sm" style="flex:1;" onclick="event.stopPropagation();subjectDeleteStreamSubject(${streamIndex}, ${si})">Delete</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                ` : '<div style="padding:2rem;text-align:center;color:var(--gray-500);">Is stream me abhi koi subject nahi hai. "+ Add Subject" par click karein.</div>'}
+            </div>
+        `;
     }
 
     function subjectManagerRender() {
-        const container = document.getElementById('pageContent'); if (!container) return;
-        const classes = subjectManager.structure?.classes || []; const currentClass = classes[subjectManager.classIndex];
+        const container = document.getElementById('pageContent');
+        if (!container) return;
+        const classes = subjectManager.structure?.classes || [];
+        const currentClass = classes[subjectManager.classIndex];
         if (!currentClass) return;
-        if (isSeniorClass(currentClass)) { renderStreamWiseClassEditor(container, currentClass); return; }
+
+        if (isSeniorClass(currentClass)) {
+            renderStreamWiseClassEditor(container, currentClass);
+            return;
+        }
+
         currentClass.subjects = Array.isArray(currentClass.subjects) ? currentClass.subjects : [];
+
+        // Step 2: Subject selected -> Chapters list
+        if (subjectManager.subjectIndex !== null && currentClass.subjects[subjectManager.subjectIndex]) {
+            const subject = subjectObject(currentClass.subjects[subjectManager.subjectIndex]);
+            const chapters = allChaptersFor(currentClass.name, subject);
+            container.innerHTML = renderChaptersViewHTML({
+                className: currentClass.name,
+                subject,
+                chapters,
+                streamName: '',
+                isStream: false
+            });
+            return;
+        }
+
+        // Step 1: Class selected -> Subjects list
+        subjectManager.subjectIndex = null;
         container.innerHTML = `
             <div class="card">
-                <div class="card-header"><div><h2 class="card-title">Classes 1–10 → Subject → Chapter → Resources</h2><p style="color:var(--gray-500);margin-top:.35rem;">Manage subjects, chapters and resources.</p></div><button class="btn btn-gold" onclick="subjectAddSubject()">+ Add Subject</button></div>
-                <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;">${classes.map((c,i)=>`<button class="btn ${i===subjectManager.classIndex?'btn-primary':'btn-outline'} btn-sm" onclick="subjectSelectClass(${i})">${esc(c.name)}</button>`).join('')}</div>
-                ${currentClass.subjects.length ? currentClass.subjects.map((raw,si)=>{
-                    const subject=subjectObject(raw); const chapters=allChaptersFor(currentClass.name,subject);
-                    return `<div class="card" style="border:1px solid var(--navy-100);margin-bottom:1rem;"><div style="display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;"><input class="form-input" style="flex:1;min-width:220px;font-weight:700;" value="${esc(subject.name)}" onchange="subjectRenameSubject(${si},this.value)"><button class="btn btn-primary btn-sm" onclick="subjectAddChapter(${si})">+ Add Chapter</button><button class="btn btn-danger btn-sm" onclick="subjectDeleteSubject(${si})">Delete</button></div>${chapters.map(ch=>{const chapterResources=subjectResources(currentClass.name,subject.name,ch,'');return `<div style="border:1px solid var(--navy-100);border-radius:10px;padding:12px;margin-top:10px;"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;"><strong>📖 ${esc(ch)}</strong><div style="display:flex;gap:.4rem;flex-wrap:wrap;"><button class="btn btn-outline btn-sm" onclick="subjectRenameChapter(${si},decodeURIComponent('${encodeURIComponent(ch)}'))">Edit Chapter</button><button class="btn btn-danger btn-sm" onclick="subjectDeleteChapter(${si},decodeURIComponent('${encodeURIComponent(ch)}'))">Delete Chapter</button><button class="btn btn-gold btn-sm" onclick="subjectAddResource(${si},decodeURIComponent('${encodeURIComponent(ch)}'))">+ Add Resource</button></div></div>${chapterResources.length ? `<div style="margin-top:.65rem;display:grid;gap:.45rem;">${chapterResources.map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.55rem .7rem;background:var(--navy-50);border-radius:8px;flex-wrap:wrap;"><span><strong>${esc(r.title)}</strong> <span class="badge">${esc(r.type || 'Resource')}</span></span><span style="display:flex;gap:.35rem;"><button class="btn btn-outline btn-sm" onclick="subjectEditResource('${r.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="subjectDeleteResource('${r.id}')">Delete</button></span></div>`).join('')}</div>` : '<div style="margin-top:.55rem;color:var(--gray-500);font-size:.88rem;">No resources in this chapter yet.</div>'}</div>`;}).join('') || '<div style="margin-top:10px;color:var(--gray-500);">No chapters yet.</div>'}</div>`;
-                }).join('') : '<div style="padding:1.5rem;text-align:center;color:var(--gray-500);">No subjects yet.</div>'}
-            </div>`;
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">${esc(currentClass.name)} — Subjects</h2>
+                        <p style="color:var(--gray-500);margin-top:.35rem;">Class select karein aur kisi bhi subject par click karke uske chapters dekhein.</p>
+                    </div>
+                    <button class="btn btn-gold" onclick="subjectAddSubject()">+ Add Subject</button>
+                </div>
+                ${renderClassTabsHTML()}
+                ${currentClass.subjects.length ? `
+                    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;">
+                        ${currentClass.subjects.map((raw, si) => {
+                            const subject = subjectObject(raw);
+                            const chapters = allChaptersFor(currentClass.name, subject);
+                            const resCount = subjectResources(currentClass.name, subject.name, null, '').length;
+                            return `
+                                <div class="card" style="border:1px solid var(--navy-100);cursor:pointer;margin:0;display:flex;flex-direction:column;justify-content:space-between;"
+                                     onclick="subjectOpenSubject(${si})">
+                                    <div>
+                                        <div style="font-size:1.75rem;">📚</div>
+                                        <h3 style="margin:.5rem 0 .25rem;">${esc(subject.name)}</h3>
+                                        <p style="color:var(--gray-500);font-size:.88rem;margin-bottom:.75rem;">${chapters.length} Chapters • ${resCount} Resources</p>
+                                    </div>
+                                    <div>
+                                        <div style="color:var(--gold-600);font-weight:700;margin-bottom:.75rem;">Open Chapters →</div>
+                                        <div style="display:flex;gap:.4rem;border-top:1px solid var(--gray-200);padding-top:.65rem;">
+                                            <button class="btn btn-outline btn-sm" style="flex:1;" onclick="event.stopPropagation();subjectPromptRenameSubject(${si})">Rename</button>
+                                            <button class="btn btn-danger btn-sm" style="flex:1;" onclick="event.stopPropagation();subjectDeleteSubject(${si})">Delete</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                ` : '<div style="padding:2rem;text-align:center;color:var(--gray-500);">Is class me abhi koi subject nahi hai. "+ Add Subject" par click karein.</div>'}
+            </div>
+        `;
     }
 
-    async function refreshSubjectManager() { await loadSubjectManager(); subjectManagerRender(); }
+    async function refreshSubjectManager() {
+        await loadSubjectManager();
+        subjectManagerRender();
+    }
 
-    async function subjectNameModal(title, helpText, placeholder, onSave) {
-        return new Promise(resolve=>{
-            const modal=document.createElement('div'); modal.className='modal-overlay';
-            modal.innerHTML=`<div class="modal" style="max-width:520px;"><button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button><h2>${esc(title)}</h2><p style="color:var(--gray-500);margin:1rem 0;">${esc(helpText)}</p><div class="form-group"><label>Name *</label><input id="subjectManagerName" class="form-input" placeholder="${esc(placeholder)}"></div><div style="display:flex;gap:.5rem;justify-content:flex-end;"><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button><button class="btn btn-gold" id="subjectManagerSave">Save</button></div></div>`;
+    async function subjectNameModal(title, helpText, placeholder, onSave, initialValue = '') {
+        return new Promise(resolve => {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `<div class="modal" style="max-width:520px;"><button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button><h2>${esc(title)}</h2><p style="color:var(--gray-500);margin:1rem 0;">${esc(helpText)}</p><div class="form-group"><label>Name *</label><input id="subjectManagerName" class="form-input" value="${esc(initialValue)}" placeholder="${esc(placeholder)}"></div><div style="display:flex;gap:.5rem;justify-content:flex-end;"><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button><button class="btn btn-gold" id="subjectManagerSave">Save</button></div></div>`;
             document.getElementById('modalContainer').appendChild(modal);
-            const input=modal.querySelector('#subjectManagerName'), btn=modal.querySelector('#subjectManagerSave');
-            const submit=async()=>{const name=input.value.trim();if(!name){showToast('Please enter a name.','error');return;}btn.disabled=true;try{await onSave(name);modal.remove();resolve(true);}catch(e){showToast('Error: '+friendlyError(e),'error');btn.disabled=false;}};
-            btn.onclick=submit; input.onkeydown=e=>{if(e.key==='Enter')submit();if(e.key==='Escape')modal.remove()}; setTimeout(()=>input.focus(),30);
+            const input = modal.querySelector('#subjectManagerName'), btn = modal.querySelector('#subjectManagerSave');
+            const submit = async () => {
+                const name = input.value.trim();
+                if (!name) { showToast('Please enter a name.', 'error'); return; }
+                btn.disabled = true;
+                try {
+                    await onSave(name);
+                    modal.remove();
+                    resolve(true);
+                } catch (e) {
+                    showToast('Error: ' + friendlyError(e), 'error');
+                    btn.disabled = false;
+                }
+            };
+            btn.onclick = submit;
+            input.onkeydown = e => { if (e.key === 'Enter') submit(); if (e.key === 'Escape') modal.remove(); };
+            setTimeout(() => { input.focus(); input.select(); }, 30);
         });
     }
 
-    window.subjectSelectClass=function(index){subjectManager.classIndex=Number(index)||0;subjectManagerRender();};
-    window.subjectAddStream=async function(){
-        const c=subjectManager.structure.classes[subjectManager.classIndex];
-        const name=prompt('Stream name:','Commerce'); if(!name?.trim()) return;
-        c.streams=getCurrentStreams(c); if(c.streams.some(s=>s.name.toLowerCase()===name.trim().toLowerCase())){showToast('Stream already exists.','error');return;}
-        c.streams.push({name:name.trim(),subjects:[]}); await saveStructure(subjectManager.structure); await refreshSubjectManager();
+    window.subjectSelectClass = function(index) {
+        subjectManager.classIndex = Number(index) || 0;
+        subjectManager.streamIndex = null;
+        subjectManager.subjectIndex = null;
+        subjectManagerRender();
     };
 
-    window.subjectOpenStream=function(streamIndex){
-        const c=subjectManager.structure.classes[subjectManager.classIndex], stream=getCurrentStreams(c)[Number(streamIndex)]; if(!stream)return;
-        const container=document.getElementById('pageContent');
-        container.innerHTML=`<div class="card"><div class="card-header"><div><button class="btn btn-outline btn-sm" onclick="subjectManagerRender()">← Back to Streams</button><h2 class="card-title" style="margin-top:.75rem;">${esc(c.name)} → ${esc(stream.name)}</h2><p style="color:var(--gray-500);">Subject → Chapter → Resources</p></div><button class="btn btn-gold" onclick="subjectAddStreamSubject(${Number(streamIndex)})">+ Add Subject</button></div>${stream.subjects.length?stream.subjects.map((raw,si)=>{const sub=subjectObject(raw);const chapters=allChaptersFor(c.name,sub,stream.name);return `<div class="card" style="border:1px solid var(--navy-100);margin-bottom:1rem;"><div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;"><input class="form-input" style="flex:1;min-width:220px;font-weight:700;" value="${esc(sub.name)}" onchange="subjectRenameStreamSubject(${Number(streamIndex)},${si},this.value)"><button class="btn btn-primary btn-sm" onclick="subjectAddStreamChapter(${Number(streamIndex)},${si})">+ Add Chapter</button><button class="btn btn-danger btn-sm" onclick="subjectDeleteStreamSubject(${Number(streamIndex)},${si})">Delete</button></div>${chapters.map(ch=>{const chapterResources=subjectResources(c.name,sub.name,ch,stream.name);return `<div style="border:1px solid var(--navy-100);border-radius:10px;padding:12px;margin-top:10px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><strong>📖 ${esc(ch)}</strong><div style="display:flex;gap:.4rem;flex-wrap:wrap;"><button class="btn btn-outline btn-sm" onclick="subjectRenameStreamChapter(${Number(streamIndex)},${si},decodeURIComponent('${encodeURIComponent(ch)}'))">Edit Chapter</button><button class="btn btn-danger btn-sm" onclick="subjectDeleteStreamChapter(${Number(streamIndex)},${si},decodeURIComponent('${encodeURIComponent(ch)}'))">Delete Chapter</button><button class="btn btn-gold btn-sm" onclick="subjectAddStreamResource(${Number(streamIndex)},${si},decodeURIComponent('${encodeURIComponent(ch)}'))">+ Add Resource</button></div></div>${chapterResources.length ? `<div style="margin-top:.65rem;display:grid;gap:.45rem;">${chapterResources.map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.55rem .7rem;background:var(--navy-50);border-radius:8px;flex-wrap:wrap;"><span><strong>${esc(r.title)}</strong> <span class="badge">${esc(r.type || 'Resource')}</span></span><span style="display:flex;gap:.35rem;"><button class="btn btn-outline btn-sm" onclick="subjectEditResource('${r.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="subjectDeleteResource('${r.id}')">Delete</button></span></div>`).join('')}</div>` : '<div style="margin-top:.55rem;color:var(--gray-500);font-size:.88rem;">No resources in this chapter yet.</div>'}</div>`;}).join('')||'<div style="margin-top:10px;color:var(--gray-500);">No chapters yet.</div>'}</div>`}).join(''):'<div style="padding:1.5rem;text-align:center;color:var(--gray-500);">No subjects in this stream.</div>'}</div>`;
+    window.subjectOpenStream = function(streamIndex) {
+        subjectManager.streamIndex = Number(streamIndex);
+        subjectManager.subjectIndex = null;
+        subjectManagerRender();
     };
 
-    window.subjectAddStreamSubject=async function(streamIndex){
-        const c=subjectManager.structure.classes[subjectManager.classIndex], stream=getCurrentStreams(c)[Number(streamIndex)]; if(!stream)return;
-        await subjectNameModal('Add Subject',`Add a subject inside ${c.name} → ${stream.name}.`,'Mathematics',async name=>{if(stream.subjects.some(s=>subjectObject(s).name.toLowerCase()===name.toLowerCase()))throw new Error('Subject already exists.');stream.subjects.push({name:name.trim(),chapters:[]});await saveStructure(subjectManager.structure);await refreshSubjectManager();setTimeout(()=>subjectOpenStream(streamIndex),0);});
+    window.subjectBackToStreams = function() {
+        subjectManager.streamIndex = null;
+        subjectManager.subjectIndex = null;
+        subjectManagerRender();
     };
 
-    window.subjectRenameStreamSubject=async function(streamIndex,subjectIndex,value){
-        const c=subjectManager.structure.classes[subjectManager.classIndex], stream=getCurrentStreams(c)[Number(streamIndex)], sub=stream?.subjects?.[Number(subjectIndex)]; if(!sub)return;
-        const old=subjectObject(sub).name, name=value.trim(); if(!name)return; stream.subjects[subjectIndex]=subjectObject(sub); stream.subjects[subjectIndex].name=name;
-        for(const r of subjectManager.materials.filter(m=>String(m.class)===String(c.name)&&String(m.stream||'')===String(stream.name)&&String(m.subject)===old)){const {error}=await supabaseClient.from('materials').update({subject:name}).eq('id',r.id);if(error)throw error;}
-        await saveStructure(subjectManager.structure); await refreshSubjectManager(); setTimeout(()=>subjectOpenStream(streamIndex),0);
+    window.subjectOpenSubject = function(subjectIndex) {
+        subjectManager.subjectIndex = Number(subjectIndex);
+        subjectManagerRender();
     };
 
-    window.subjectDeleteStreamSubject=async function(streamIndex,subjectIndex){const c=subjectManager.structure.classes[subjectManager.classIndex],stream=getCurrentStreams(c)[Number(streamIndex)];if(!stream||!confirm('Delete this subject?'))return;stream.subjects.splice(Number(subjectIndex),1);await saveStructure(subjectManager.structure);subjectOpenStream(streamIndex);};
-    window.subjectAddStreamChapter=async function(streamIndex,subjectIndex){const c=subjectManager.structure.classes[subjectManager.classIndex],stream=getCurrentStreams(c)[Number(streamIndex)],sub=stream?.subjects?.[Number(subjectIndex)];if(!sub)return;await subjectNameModal('Add Chapter',`Add a chapter inside ${c.name} → ${stream.name} → ${subjectObject(sub).name}.`,'e.g. Chapter 1',async name=>{sub.chapters=Array.isArray(sub.chapters)?sub.chapters:[];if(sub.chapters.some(ch=>String(ch).toLowerCase()===name.toLowerCase()))throw new Error('Chapter already exists.');sub.chapters.push(name.trim());await saveStructure(subjectManager.structure);showToast('Chapter added.','success');subjectOpenStream(streamIndex);});};
+    window.subjectBackToSubjects = function() {
+        subjectManager.subjectIndex = null;
+        subjectManagerRender();
+    };
 
-    function subjectResourceFormHTML(resource,className,subjectName,chapterName,streamName=''){
-        return `<div class="form-group"><label>Class</label><input class="form-input" value="${esc(className)}" readonly></div><div class="form-group"><label>Stream</label><input class="form-input" value="${esc(streamName)}" readonly></div><div class="form-group"><label>Subject</label><input class="form-input" value="${esc(subjectName)}" readonly></div><div class="form-group"><label>Chapter</label><input class="form-input" value="${esc(chapterName)}" readonly></div><div class="form-group"><label>Resource Title *</label><input class="form-input" id="smrTitle" value="${esc(resource?.title)}" placeholder="e.g. Chapter 1 DPP"></div><div class="form-group"><label>Description</label><textarea class="form-input" id="smrDescription" rows="4">${esc(resource?.description)}</textarea></div><div class="form-group"><label>Type *</label><select class="form-input" id="smrType">${['Notes','PDF','DPP','Video','PYQ','MCQ','Test','Revision Sheet'].map(t=>`<option value="${t}" ${resource?.type===t?'selected':''}>${t}</option>`).join('')}</select></div>${adminImageField({label:'Thumbnail / Cover Image',inputId:'smrThumbnail',value:resource?.thumbnail_url,folder:'subject-resources/thumbnails',previewId:'smrThumbnailPreview'})}<div class="form-group"><label>YouTube URL</label><input type="url" class="form-input" id="smrYoutube" value="${esc(resource?.youtube_url)}" placeholder="https://youtu.be/..."></div><div class="form-group"><label>Resource / PDF URL</label><input type="url" class="form-input" id="smrResourceUrl" value="${esc(resource?.resource_url)}"></div><div class="form-group"><label>Direct Download URL</label><input type="url" class="form-input" id="smrDownload" value="${esc(resource?.download_url)}"></div><div class="form-group"><label style="display:flex;align-items:center;gap:.5rem;"><input type="checkbox" id="smrPublished" ${resource?.published!==false?'checked':''}> Published</label></div>`;
+    window.subjectAddStream = async function() {
+        const c = subjectManager.structure.classes[subjectManager.classIndex];
+        const name = prompt('Stream name:', 'Commerce');
+        if (!name?.trim()) return;
+        c.streams = getCurrentStreams(c);
+        if (c.streams.some(s => s.name.toLowerCase() === name.trim().toLowerCase())) {
+            showToast('Stream already exists.', 'error');
+            return;
+        }
+        c.streams.push({ name: name.trim(), subjects: [] });
+        await saveStructure(subjectManager.structure);
+        await refreshSubjectManager();
+    };
+
+    window.subjectAddStreamSubject = async function(streamIndex) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex];
+        const stream = getCurrentStreams(c)[Number(streamIndex)];
+        if (!stream) return;
+        await subjectNameModal('Add Subject', `Add a subject inside ${c.name} → ${stream.name}.`, 'Mathematics', async name => {
+            if (stream.subjects.some(s => subjectObject(s).name.toLowerCase() === name.toLowerCase())) throw new Error('Subject already exists.');
+            stream.subjects.push({ name: name.trim(), chapters: [] });
+            await saveStructure(subjectManager.structure);
+            await refreshSubjectManager();
+        });
+    };
+
+    window.subjectPromptRenameStreamSubject = async function(streamIndex, subjectIndex) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex];
+        const stream = getCurrentStreams(c)[Number(streamIndex)];
+        const sub = stream?.subjects?.[Number(subjectIndex)];
+        if (!sub) return;
+        const oldName = subjectObject(sub).name;
+        await subjectNameModal('Rename Subject', `Rename "${oldName}" in ${c.name} → ${stream.name}.`, 'Subject name', async name => {
+            await subjectRenameStreamSubject(streamIndex, subjectIndex, name);
+        }, oldName);
+    };
+
+    window.subjectRenameStreamSubject = async function(streamIndex, subjectIndex, value) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex];
+        const stream = getCurrentStreams(c)[Number(streamIndex)];
+        const sub = stream?.subjects?.[Number(subjectIndex)];
+        if (!sub) return;
+        const old = subjectObject(sub).name, name = value.trim();
+        if (!name || name === old) return;
+        stream.subjects[subjectIndex] = subjectObject(sub);
+        stream.subjects[subjectIndex].name = name;
+        for (const r of subjectManager.materials.filter(m => String(m.class) === String(c.name) && String(m.stream || '') === String(stream.name) && String(m.subject) === old)) {
+            const { error } = await supabaseClient.from('materials').update({ subject: name }).eq('id', r.id);
+            if (error) throw error;
+        }
+        await saveStructure(subjectManager.structure);
+        await refreshSubjectManager();
+    };
+
+    window.subjectDeleteStreamSubject = async function(streamIndex, subjectIndex) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex];
+        const stream = getCurrentStreams(c)[Number(streamIndex)];
+        if (!stream || !confirm('Delete this subject?')) return;
+        stream.subjects.splice(Number(subjectIndex), 1);
+        subjectManager.subjectIndex = null;
+        await saveStructure(subjectManager.structure);
+        await refreshSubjectManager();
+    };
+
+    window.subjectAddStreamChapter = async function(streamIndex, subjectIndex) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex];
+        const stream = getCurrentStreams(c)[Number(streamIndex)];
+        const sub = stream?.subjects?.[Number(subjectIndex)];
+        if (!sub) return;
+        await subjectNameModal('Add Chapter', `Add a chapter inside ${c.name} → ${stream.name} → ${subjectObject(sub).name}.`, 'e.g. Chapter 1', async name => {
+            sub.chapters = Array.isArray(sub.chapters) ? sub.chapters : [];
+            if (sub.chapters.some(ch => String(ch).toLowerCase() === name.toLowerCase())) throw new Error('Chapter already exists.');
+            sub.chapters.push(name.trim());
+            await saveStructure(subjectManager.structure);
+            showToast('Chapter added.', 'success');
+            await refreshSubjectManager();
+        });
+    };
+
+    function subjectResourceFormHTML(resource, className, subjectName, chapterName, streamName = '') {
+        return `<div class="form-group"><label>Class</label><input class="form-input" value="${esc(className)}" readonly></div><div class="form-group"><label>Stream</label><input class="form-input" value="${esc(streamName)}" readonly></div><div class="form-group"><label>Subject</label><input class="form-input" value="${esc(subjectName)}" readonly></div><div class="form-group"><label>Chapter</label><input class="form-input" value="${esc(chapterName)}" readonly></div><div class="form-group"><label>Resource Title *</label><input class="form-input" id="smrTitle" value="${esc(resource?.title)}" placeholder="e.g. Chapter 1 DPP"></div><div class="form-group"><label>Description</label><textarea class="form-input" id="smrDescription" rows="4">${esc(resource?.description)}</textarea></div><div class="form-group"><label>Type *</label><select class="form-input" id="smrType">${['Notes','PDF','DPP','Video','PYQ','MCQ','Test','Revision Sheet'].map(t => `<option value="${t}" ${resource?.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>${adminImageField({label:'Thumbnail / Cover Image',inputId:'smrThumbnail',value:resource?.thumbnail_url,folder:'subject-resources/thumbnails',previewId:'smrThumbnailPreview'})}<div class="form-group"><label>YouTube URL</label><input type="url" class="form-input" id="smrYoutube" value="${esc(resource?.youtube_url)}" placeholder="https://youtu.be/..."></div><div class="form-group"><label>Resource / PDF URL</label><input type="url" class="form-input" id="smrResourceUrl" value="${esc(resource?.resource_url)}"></div><div class="form-group"><label>Direct Download URL</label><input type="url" class="form-input" id="smrDownload" value="${esc(resource?.download_url)}"></div><div class="form-group"><label style="display:flex;align-items:center;gap:.5rem;"><input type="checkbox" id="smrPublished" ${resource?.published !== false ? 'checked' : ''}> Published</label></div>`;
     }
 
-    async function openSubjectResourceModal(resource,className,subjectName,chapterName,streamName=''){
-        const modal=document.createElement('div');modal.className='modal-overlay';
-        modal.innerHTML=`<div class="modal" style="max-width:720px;max-height:90vh;overflow-y:auto;"><h2>${resource?'Edit':'Add'} Resource</h2><p style="color:var(--gray-500);margin:.5rem 0 1.25rem;">${esc(className)}${streamName?' → '+esc(streamName):''} → ${esc(subjectName)} → ${esc(chapterName)}</p><div id="subjectResourceForm"></div><div style="display:flex;gap:.5rem;margin-top:1.25rem;"><button class="btn btn-primary" id="subjectResourceSave">Save Resource</button><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button></div></div>`;
+    async function openSubjectResourceModal(resource, className, subjectName, chapterName, streamName = '') {
+        const modal = document.createElement('div');
+        modal.className = 'modal-overlay';
+        modal.innerHTML = `<div class="modal" style="max-width:720px;max-height:90vh;overflow-y:auto;"><h2>${resource ? 'Edit' : 'Add'} Resource</h2><p style="color:var(--gray-500);margin:.5rem 0 1.25rem;">${esc(className)}${streamName ? ' → ' + esc(streamName) : ''} → ${esc(subjectName)} → ${esc(chapterName)}</p><div id="subjectResourceForm"></div><div style="display:flex;gap:.5rem;margin-top:1.25rem;"><button class="btn btn-primary" id="subjectResourceSave">Save Resource</button><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button></div></div>`;
         document.getElementById('modalContainer').appendChild(modal);
-        modal.querySelector('#subjectResourceForm').innerHTML=subjectResourceFormHTML(resource,className,subjectName,chapterName,streamName);
-        modal.querySelector('#subjectResourceSave').onclick=async()=>{
-            const payload={title:modal.querySelector('#smrTitle').value.trim(),description:modal.querySelector('#smrDescription').value.trim(),class:className,stream:streamName||null,subject:subjectName,chapter:chapterName,type:modal.querySelector('#smrType').value,thumbnail_url:modal.querySelector('#smrThumbnail').value.trim(),youtube_url:modal.querySelector('#smrYoutube').value.trim(),resource_url:modal.querySelector('#smrResourceUrl').value.trim(),download_url:modal.querySelector('#smrDownload').value.trim()||null,published:modal.querySelector('#smrPublished').checked};
-            if(!payload.title){showToast('Resource title is required.','error');return;}
-            const btn=modal.querySelector('#subjectResourceSave');btn.disabled=true;btn.textContent='Saving...';
-            try{
+        modal.querySelector('#subjectResourceForm').innerHTML = subjectResourceFormHTML(resource, className, subjectName, chapterName, streamName);
+        modal.querySelector('#subjectResourceSave').onclick = async () => {
+            const payload = {
+                title: modal.querySelector('#smrTitle').value.trim(),
+                description: modal.querySelector('#smrDescription').value.trim(),
+                class: className,
+                stream: streamName || null,
+                subject: subjectName,
+                chapter: chapterName,
+                type: modal.querySelector('#smrType').value,
+                thumbnail_url: modal.querySelector('#smrThumbnail').value.trim(),
+                youtube_url: modal.querySelector('#smrYoutube').value.trim(),
+                resource_url: modal.querySelector('#smrResourceUrl').value.trim(),
+                download_url: modal.querySelector('#smrDownload').value.trim() || null,
+                published: modal.querySelector('#smrPublished').checked
+            };
+            if (!payload.title) { showToast('Resource title is required.', 'error'); return; }
+            const btn = modal.querySelector('#subjectResourceSave');
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+            try {
                 let result;
-                if(resource?.id) result=await supabaseClient.from('materials').update(payload).eq('id',resource.id);
-                else result=await supabaseClient.from('materials').insert(payload).select();
-                if(result.error && /column .* does not exist|stream|download_url/i.test(result.error.message||'')){
-                    const fallback={...payload}; delete fallback.stream; delete fallback.download_url;
-                    if(resource?.id) result=await supabaseClient.from('materials').update(fallback).eq('id',resource.id);
-                    else result=await supabaseClient.from('materials').insert(fallback).select();
+                if (resource?.id) result = await supabaseClient.from('materials').update(payload).eq('id', resource.id);
+                else result = await supabaseClient.from('materials').insert(payload).select();
+                if (result.error && /column .* does not exist|stream|download_url/i.test(result.error.message || '')) {
+                    const fallback = { ...payload };
+                    delete fallback.stream;
+                    delete fallback.download_url;
+                    if (resource?.id) result = await supabaseClient.from('materials').update(fallback).eq('id', resource.id);
+                    else result = await supabaseClient.from('materials').insert(fallback).select();
                 }
-                if(result.error)throw result.error;
-                modal.remove();showToast(resource?.id?'Resource updated.':'Resource added.','success');await refreshSubjectManager();
-            }catch(e){console.error(e);showToast('Error: '+friendlyError(e),'error');btn.disabled=false;btn.textContent='Save Resource';}
+                if (result.error) throw result.error;
+                modal.remove();
+                showToast(resource?.id ? 'Resource updated.' : 'Resource added.', 'success');
+                await refreshSubjectManager();
+            } catch (e) {
+                console.error(e);
+                showToast('Error: ' + friendlyError(e), 'error');
+                btn.disabled = false;
+                btn.textContent = 'Save Resource';
+            }
         };
     }
 
-    window.subjectAddResource=async function(subjectIndex,chapterName){const c=subjectManager.structure.classes[subjectManager.classIndex],sub=subjectObject(c.subjects[subjectIndex]);await openSubjectResourceModal(null,c.name,sub.name,chapterName,'');};
-    window.subjectAddStreamResource=async function(streamIndex,subjectIndex,chapterName){const c=subjectManager.structure.classes[subjectManager.classIndex],stream=getCurrentStreams(c)[Number(streamIndex)],sub=subjectObject(stream?.subjects?.[Number(subjectIndex)]);if(!stream||!sub)return;await openSubjectResourceModal(null,c.name,sub.name,chapterName,stream.name);};
-    window.subjectEditResource=async function(resourceId){const r=subjectManager.materials.find(m=>String(m.id)===String(resourceId));if(!r){showToast('Resource not found.','error');return;}await openSubjectResourceModal(r,r.class,r.subject,r.chapter,r.stream||'');};
-    window.subjectDeleteResource=async function(resourceId){if(!confirm('Delete this resource?'))return;const {error}=await supabaseClient.from('materials').delete().eq('id',resourceId);if(error){showToast('Error: '+friendlyError(error),'error');return;}showToast('Resource deleted.','success');await refreshSubjectManager();};
-
-    window.subjectAddSubject=async function(){
-        const c=subjectManager.structure.classes[subjectManager.classIndex];
-        await subjectNameModal('Add Subject',`Add a subject inside ${c.name}.`,'Mathematics',async name=>{if(c.subjects.some(s=>subjectObject(s).name.toLowerCase()===name.toLowerCase()))throw new Error('Subject already exists.');c.subjects.push({name:name.trim(),chapters:[]});await saveStructure(subjectManager.structure);await refreshSubjectManager();});
+    window.subjectAddResource = async function(subjectIndex, chapterName) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex], sub = subjectObject(c.subjects[subjectIndex]);
+        await openSubjectResourceModal(null, c.name, sub.name, chapterName, '');
     };
-    window.subjectRenameSubject=async function(si,value){const c=subjectManager.structure.classes[subjectManager.classIndex],sub=subjectObject(c.subjects[si]),name=value.trim();if(!name)return;const old=sub.name;c.subjects[si]=sub;c.subjects[si].name=name;for(const r of subjectManager.materials.filter(m=>String(m.class)===String(c.name)&&!m.stream&&String(m.subject)===old)){const {error}=await supabaseClient.from('materials').update({subject:name}).eq('id',r.id);if(error)throw error;}await saveStructure(subjectManager.structure);await refreshSubjectManager();};
-    window.subjectDeleteSubject=async function(si){const c=subjectManager.structure.classes[subjectManager.classIndex];if(!confirm('Delete this subject?'))return;c.subjects.splice(si,1);await saveStructure(subjectManager.structure);await refreshSubjectManager();};
-    window.subjectAddChapter=async function(si){const c=subjectManager.structure.classes[subjectManager.classIndex],sub=subjectObject(c.subjects[si]);await subjectNameModal('Add Chapter',`Add a chapter inside ${c.name} → ${sub.name}.`,'e.g. Chapter 1',async name=>{sub.chapters=Array.isArray(sub.chapters)?sub.chapters:[];if(sub.chapters.some(ch=>String(ch).toLowerCase()===name.toLowerCase()))throw new Error('Chapter already exists.');sub.chapters.push(name.trim());c.subjects[si]=sub;await saveStructure(subjectManager.structure);await refreshSubjectManager();});};
+    window.subjectAddStreamResource = async function(streamIndex, subjectIndex, chapterName) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex], stream = getCurrentStreams(c)[Number(streamIndex)], sub = subjectObject(stream?.subjects?.[Number(subjectIndex)]);
+        if (!stream || !sub) return;
+        await openSubjectResourceModal(null, c.name, sub.name, chapterName, stream.name);
+    };
+    window.subjectEditResource = async function(resourceId) {
+        const r = subjectManager.materials.find(m => String(m.id) === String(resourceId));
+        if (!r) { showToast('Resource not found.', 'error'); return; }
+        await openSubjectResourceModal(r, r.class, r.subject, r.chapter, r.stream || '');
+    };
+    window.subjectDeleteResource = async function(resourceId) {
+        if (!confirm('Delete this resource?')) return;
+        const { error } = await supabaseClient.from('materials').delete().eq('id', resourceId);
+        if (error) { showToast('Error: ' + friendlyError(error), 'error'); return; }
+        showToast('Resource deleted.', 'success');
+        await refreshSubjectManager();
+    };
+
+    window.subjectAddSubject = async function() {
+        const c = subjectManager.structure.classes[subjectManager.classIndex];
+        await subjectNameModal('Add Subject', `Add a subject inside ${c.name}.`, 'Mathematics', async name => {
+            if (c.subjects.some(s => subjectObject(s).name.toLowerCase() === name.toLowerCase())) throw new Error('Subject already exists.');
+            c.subjects.push({ name: name.trim(), chapters: [] });
+            await saveStructure(subjectManager.structure);
+            await refreshSubjectManager();
+        });
+    };
+
+    window.subjectPromptRenameSubject = async function(si) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex];
+        const sub = subjectObject(c.subjects[si]);
+        await subjectNameModal('Rename Subject', `Rename "${sub.name}" inside ${c.name}.`, 'Subject name', async name => {
+            await subjectRenameSubject(si, name);
+        }, sub.name);
+    };
+
+    window.subjectRenameSubject = async function(si, value) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex], sub = subjectObject(c.subjects[si]), name = value.trim();
+        if (!name || name === sub.name) return;
+        const old = sub.name;
+        c.subjects[si] = sub;
+        c.subjects[si].name = name;
+        for (const r of subjectManager.materials.filter(m => String(m.class) === String(c.name) && !m.stream && String(m.subject) === old)) {
+            const { error } = await supabaseClient.from('materials').update({ subject: name }).eq('id', r.id);
+            if (error) throw error;
+        }
+        await saveStructure(subjectManager.structure);
+        await refreshSubjectManager();
+    };
+
+    window.subjectDeleteSubject = async function(si) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex];
+        if (!confirm('Delete this subject?')) return;
+        c.subjects.splice(si, 1);
+        subjectManager.subjectIndex = null;
+        await saveStructure(subjectManager.structure);
+        await refreshSubjectManager();
+    };
+
+    window.subjectAddChapter = async function(si) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex], sub = subjectObject(c.subjects[si]);
+        await subjectNameModal('Add Chapter', `Add a chapter inside ${c.name} → ${sub.name}.`, 'e.g. Chapter 1', async name => {
+            sub.chapters = Array.isArray(sub.chapters) ? sub.chapters : [];
+            if (sub.chapters.some(ch => String(ch).toLowerCase() === name.toLowerCase())) throw new Error('Chapter already exists.');
+            sub.chapters.push(name.trim());
+            c.subjects[si] = sub;
+            await saveStructure(subjectManager.structure);
+            await refreshSubjectManager();
+        });
+    };
+
     async function deleteChapterResources(className, subjectName, chapterName, streamName = '') {
         const matches = subjectManager.materials.filter(m => String(m.class || '') === String(className || '') && String(m.subject || '') === String(subjectName || '') && String(m.chapter || '') === String(chapterName || '') && String(m.stream || '') === String(streamName || ''));
         if (!matches.length) return;
-        const ids = matches.map(r => r.id); const { error } = await supabaseClient.from('materials').delete().in('id', ids); if (error) throw error;
+        const ids = matches.map(r => r.id);
+        const { error } = await supabaseClient.from('materials').delete().in('id', ids);
+        if (error) throw error;
     }
 
-    window.subjectRenameChapter=async function(si,oldName){const c=subjectManager.structure.classes[subjectManager.classIndex],sub=subjectObject(c.subjects[si]);await subjectNameModal('Edit Chapter',`Rename "${oldName}" inside ${c.name} → ${sub.name}.`,'New chapter name',async name=>{const idx=sub.chapters.indexOf(oldName);if(idx>=0)sub.chapters[idx]=name;for(const r of subjectManager.materials.filter(m=>String(m.class)===String(c.name)&&!m.stream&&String(m.subject)===String(sub.name)&&String(m.chapter)===String(oldName))){const {error}=await supabaseClient.from('materials').update({chapter:name}).eq('id',r.id);if(error)throw error;}c.subjects[si]=sub;await saveStructure(subjectManager.structure);await refreshSubjectManager();});};
-    window.subjectDeleteChapter=async function(si,chapterName){const c=subjectManager.structure.classes[subjectManager.classIndex],sub=subjectObject(c.subjects[si]);if(!confirm(`Delete chapter "${chapterName}" and all resources inside it? This cannot be undone.`))return;await deleteChapterResources(c.name,sub.name,chapterName,'');sub.chapters=sub.chapters.filter(x=>x!==chapterName);c.subjects[si]=sub;await saveStructure(subjectManager.structure);showToast('Chapter and its resources deleted.','success');await refreshSubjectManager();};
-    window.subjectRenameStreamChapter=async function(streamIndex,subjectIndex,oldName){const c=subjectManager.structure.classes[subjectManager.classIndex],stream=getCurrentStreams(c)[Number(streamIndex)],sub=stream?.subjects?.[Number(subjectIndex)];if(!stream||!sub)return;const so=subjectObject(sub);await subjectNameModal('Edit Chapter',`Rename "${oldName}" inside ${c.name} → ${stream.name} → ${so.name}.`,'New chapter name',async name=>{const idx=so.chapters.indexOf(oldName);if(idx>=0)so.chapters[idx]=name;for(const r of subjectManager.materials.filter(m=>String(m.class)===String(c.name)&&String(m.stream||'')===String(stream.name)&&String(m.subject)===String(so.name)&&String(m.chapter)===String(oldName))){const {error}=await supabaseClient.from('materials').update({chapter:name}).eq('id',r.id);if(error)throw error;}stream.subjects[Number(subjectIndex)]=so;await saveStructure(subjectManager.structure);await refreshSubjectManager();setTimeout(()=>subjectOpenStream(streamIndex),0);});};
-    window.subjectDeleteStreamChapter=async function(streamIndex,subjectIndex,chapterName){const c=subjectManager.structure.classes[subjectManager.classIndex],stream=getCurrentStreams(c)[Number(streamIndex)],sub=stream?.subjects?.[Number(subjectIndex)];if(!stream||!sub)return;const so=subjectObject(sub);if(!confirm(`Delete chapter "${chapterName}" and all resources inside it? This cannot be undone.`))return;await deleteChapterResources(c.name,so.name,chapterName,stream.name);so.chapters=so.chapters.filter(x=>x!==chapterName);stream.subjects[Number(subjectIndex)]=so;await saveStructure(subjectManager.structure);showToast('Chapter and its resources deleted.','success');await refreshSubjectManager();setTimeout(()=>subjectOpenStream(streamIndex),0);};
+    window.subjectRenameChapter = async function(si, oldName) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex], sub = subjectObject(c.subjects[si]);
+        await subjectNameModal('Edit Chapter', `Rename "${oldName}" inside ${c.name} → ${sub.name}.`, 'New chapter name', async name => {
+            const idx = sub.chapters.indexOf(oldName);
+            if (idx >= 0) sub.chapters[idx] = name;
+            for (const r of subjectManager.materials.filter(m => String(m.class) === String(c.name) && !m.stream && String(m.subject) === String(sub.name) && String(m.chapter) === String(oldName))) {
+                const { error } = await supabaseClient.from('materials').update({ chapter: name }).eq('id', r.id);
+                if (error) throw error;
+            }
+            c.subjects[si] = sub;
+            await saveStructure(subjectManager.structure);
+            await refreshSubjectManager();
+        }, oldName);
+    };
+
+    window.subjectDeleteChapter = async function(si, chapterName) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex], sub = subjectObject(c.subjects[si]);
+        if (!confirm(`Delete chapter "${chapterName}" and all resources inside it? This cannot be undone.`)) return;
+        await deleteChapterResources(c.name, sub.name, chapterName, '');
+        sub.chapters = sub.chapters.filter(x => x !== chapterName);
+        c.subjects[si] = sub;
+        await saveStructure(subjectManager.structure);
+        showToast('Chapter and its resources deleted.', 'success');
+        await refreshSubjectManager();
+    };
+
+    window.subjectRenameStreamChapter = async function(streamIndex, subjectIndex, oldName) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex], stream = getCurrentStreams(c)[Number(streamIndex)], sub = stream?.subjects?.[Number(subjectIndex)];
+        if (!stream || !sub) return;
+        const so = subjectObject(sub);
+        await subjectNameModal('Edit Chapter', `Rename "${oldName}" inside ${c.name} → ${stream.name} → ${so.name}.`, 'New chapter name', async name => {
+            const idx = so.chapters.indexOf(oldName);
+            if (idx >= 0) so.chapters[idx] = name;
+            for (const r of subjectManager.materials.filter(m => String(m.class) === String(c.name) && String(m.stream || '') === String(stream.name) && String(m.subject) === String(so.name) && String(m.chapter) === String(oldName))) {
+                const { error } = await supabaseClient.from('materials').update({ chapter: name }).eq('id', r.id);
+                if (error) throw error;
+            }
+            stream.subjects[Number(subjectIndex)] = so;
+            await saveStructure(subjectManager.structure);
+            await refreshSubjectManager();
+        }, oldName);
+    };
+
+    window.subjectDeleteStreamChapter = async function(streamIndex, subjectIndex, chapterName) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex], stream = getCurrentStreams(c)[Number(streamIndex)], sub = stream?.subjects?.[Number(subjectIndex)];
+        if (!stream || !sub) return;
+        const so = subjectObject(sub);
+        if (!confirm(`Delete chapter "${chapterName}" and all resources inside it? This cannot be undone.`)) return;
+        await deleteChapterResources(c.name, so.name, chapterName, stream.name);
+        so.chapters = so.chapters.filter(x => x !== chapterName);
+        stream.subjects[Number(subjectIndex)] = so;
+        await saveStructure(subjectManager.structure);
+        showToast('Chapter and its resources deleted.', 'success');
+        await refreshSubjectManager();
+    };
 
     async function renderSubjects(container) {
         container.innerHTML = `<div class="card"><div style="text-align:center;padding:2rem;"><div class="loading-spinner"></div><p style="margin-top:.75rem;color:var(--gray-500);">Loading subject workspace...</p></div></div>`;
-        try { await loadSubjectManager(); subjectManagerRender(); } catch (error) { console.error('Subject workspace:', error); container.innerHTML = `<div class="card"><p style="color:var(--red-500);">Error loading subjects: ${esc(friendlyError(error))}</p></div>`; }
+        try {
+            await loadSubjectManager();
+            subjectManagerRender();
+        } catch (error) {
+            console.error('Subject workspace:', error);
+            container.innerHTML = `<div class="card"><p style="color:var(--red-500);">Error loading subjects: ${esc(friendlyError(error))}</p></div>`;
+        }
     }
-
     // ==================== VIDEOS ====================
     async function renderVideos(container) {
         container.innerHTML = '<div style="text-align:center;padding:3rem;"><div class="loading-spinner"></div></div>';
