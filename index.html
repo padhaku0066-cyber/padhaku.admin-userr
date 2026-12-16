@@ -1548,8 +1548,43 @@ body {
 </head>
 <body>
     <!-- Background Watermark -->
-    <img src="https://ozrvpbziwpkfkejafjnm.supabase.co/storage/v1/object/public/site-media/padhaku.logo.jpg" alt="Watermark" class="watermark-bg" id="bgWatermark">
- <!-- 2. STUDENT DETAILS FORM (Gmail verify ke baad aayega) -->
+   <img src="https://ozrvpbziwpkfkejafjnm.supabase.co/storage/v1/object/public/site-media/padhaku.logo.jpg" alt="Watermark" class="watermark-bg" id="bgWatermark">
+ <!-- 1. MANDATORY LOGIN / SIGNUP GATE -->
+    <div class="splash-screen" id="authGateScreen">
+        <div style="background:#ffffff; color:var(--navy-900); padding:2rem; border-radius:20px; max-width:430px; width:100%; box-shadow:var(--shadow-xl);">
+            <div style="text-align:center; margin-bottom:1.25rem;">
+                <img src="https://ozrvpbziwpkfkejafjnm.supabase.co/storage/v1/object/public/site-media/padhaku.logo.jpg" alt="PADHAKU" style="height:60px; border-radius:10px; margin-bottom:0.5rem;">
+                <h2>Student Login</h2>
+                <p style="color:var(--gray-500); font-size:0.9rem;">PADHAKU open karne ke liye login ya signup karein</p>
+            </div>
+
+            <div class="tabs" style="justify-content:center; margin-bottom:1rem;">
+                <button class="tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">Login</button>
+                <button class="tab" id="tabSignupBtn" onclick="switchAuthTab('signup')">New Signup</button>
+            </div>
+
+            <div class="form-group">
+                <label>Gmail / Email Address</label>
+                <input type="email" class="form-input" id="studentEmail" placeholder="student@gmail.com">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" class="form-input" id="studentPassword" placeholder="Minimum 6 characters">
+            </div>
+
+            <button class="btn btn-gold" style="width:100%; justify-content:center;" id="emailAuthBtn" onclick="handleEmailAuth()">Login</button>
+
+            <div style="text-align:center; margin:0.9rem 0; color:var(--gray-500); font-size:0.85rem;">— OR —</div>
+
+            <button class="btn btn-outline" style="width:100%; justify-content:center; color:var(--navy-900); border-color:var(--navy-200);" onclick="handleGoogleLogin()">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width:18px; height:18px;">
+                Continue with Google
+            </button>
+
+            <p id="authStatusMsg" style="margin-top:1rem; font-size:0.85rem; text-align:center; color:#d97706; font-weight:600;"></p>
+        </div>
+    </div>
+    <!-- 2. STUDENT DETAILS FORM (Gmail verify ke baad aayega) -->
     <div class="splash-screen hidden" id="onboardingScreen">
         <div style="background:#ffffff; color:var(--navy-900); padding:2rem; border-radius:20px; max-width:480px; width:100%; max-height:90vh; overflow-y:auto;">
             <h2 style="margin-bottom:0.25rem;">Student Details</h2>
@@ -1651,7 +1686,7 @@ body {
             </div>
         </div>
     </footer>
-
+   <div class="toast hidden" id="toast"></div>
     <script>
     // ==================== SUPABASE ====================
     const SUPABASE_URL = 'https://ozrvpbziwpkfkejafjnm.supabase.co';
