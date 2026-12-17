@@ -1506,8 +1506,7 @@ body {
     width: 40%;
     height: 3px;
     background: linear-gradient(90deg, #1a73e8, #60a5fa);
-    border-radius: 2px;
-}  
+    border-radius: 2px; 
     }
     </style>
 </head>
@@ -3885,10 +3884,17 @@ async function logout() {
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; flex-wrap:wrap; gap:1rem;">
                         <div>
                             <button class="btn btn-navy" style="margin-bottom:0.75rem;" onclick="goBack()">← Back</button>
-                            <h2 class="section-title">Student Dashboard</h2>
-                            <p class="section-subtitle">Welcome back! Here's your progress</p>
+                            <h2 class="section-title">Welcome, ${esc(studentProfile?.full_name || currentUser?.user_metadata?.full_name || 'Student')}!</h2>
+                            <p class="section-subtitle">
+                                ${esc(studentProfile?.class_name || '')}
+                                ${studentProfile?.stream_or_exam ? ' • ' + esc(studentProfile.stream_or_exam) : ''}
+                                ${studentProfile?.school ? ' • ' + esc(studentProfile.school) : ''}
+                            </p>
                         </div>
-                        <button class="btn btn-outline" style="color:var(--navy-700); border-color:var(--navy-200);" onclick="logout()">Logout</button>
+                        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                            <button class="btn btn-gold" onclick="showStudentDetailsForm(); document.getElementById('loginModal').classList.remove('hidden');">Edit Profile</button>
+                            <button class="btn btn-outline" style="color:var(--navy-700); border-color:var(--navy-200);" onclick="logout()">Logout</button>
+                        </div>
                     </div>
                     <div class="card-grid" style="margin-bottom:2rem;">
                         <div class="card" style="text-align:center;cursor:default;"><div style="font-size:2.5rem;">🔥</div><h3>Study Streak</h3><p style="font-size:2rem; font-weight:700; color:var(--gold-600);">3 Days</p></div>
