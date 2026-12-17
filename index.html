@@ -1850,10 +1850,60 @@ body {
                 <a class="mobile-nav-link" onclick="navigate('search'); toggleMobileMenu()">🔍 Search</a>
                 <button class="login-btn" style="width:100%; margin-top:0.5rem;" onclick="openLogin(); toggleMobileMenu()">Student Login</button>
                 <button class="btn-switch skill-mode" style="width:100%; margin-top:0.5rem;" onclick="switchMode('study'); toggleMobileMenu()">📚 Switch to Study</button>
-            `;
+            renderNavAuth();
         }
     }
+function renderNavAuth() {
+        const area = document.getElementById('navAuthArea');
+        if (!area) return;
 
+        if (!currentUser) {
+            area.innerHTML = `
+                <button class="nav-auth-btn" onclick="openLogin('signup')">
+                    Login / Sign Up
+                </button>
+            `;
+            return;
+        }
+
+        const fullName = studentProfile?.full_name || currentUser?.user_metadata?.full_name || 'Student';
+        const firstName = fullName.split(' ')[0];
+        const subText = studentProfile?.class_name || currentUser?.email || '';
+
+        area.innerHTML = `
+            <button class="nav-auth-btn logged-in" onclick="toggleAuthDropdown(event)">
+                👤 ${esc(firstName)} ▾
+            </button>
+            <div class="nav-auth-dropdown hidden" id="authDropdown">
+                <div class="nav-auth-header">
+                    <strong>${esc(fullName)}</strong>
+                    <small>${esc(subText)}</small>
+                </div>
+                <button class="nav-auth-item" onclick="closeAuthDropdown(); navigate('dashboard')">
+                    📊 Dashboard
+                </button>
+                <button class="nav-auth-item" onclick="closeAuthDropdown(); showStudentDetailsForm(); document.getElementById('loginModal').classList.remove('hidden');">
+                    📝 Student Details
+                </button>
+                <button class="nav-auth-item danger" onclick="closeAuthDropdown(); logout()">
+                    🚪 Logout
+                </button>
+            </div>
+        `;
+    }
+
+    function toggleAuthDropdown(event) {
+        event.stopPropagation();
+        document.getElementById('authDropdown')?.classList.toggle('hidden');
+    }
+
+    function closeAuthDropdown() {
+        document.getElementById('authDropdown')?.classList.add('hidden');
+    }
+
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('#navAuthArea')) closeAuthDropdown();
+    });
     function updateFooter() {
         const footerContent = document.getElementById('footerContent');
         if (currentMode === 'study') {
