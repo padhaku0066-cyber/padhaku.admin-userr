@@ -4190,7 +4190,15 @@ async function logout() {
         await loadAllPublicData();
         await loadAllSkillData();
         console.log('✅ Loaded:', { classes: classes.length, resources: resources.length, news: newsItems.length, ca: currentAffairs.length, roadmaps: roadmaps.length, tests: tests.length, skillCategories: skillCategories.length, skillResources: skillResources.length });
-
+       if (supabaseClient) {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    await syncStudentSession(session);
+    supabaseClient.auth.onAuthStateChange((_event, newSession) => {
+        if (newSession?.user?.id !== currentUser?.id) {
+            syncStudentSession(newSession);
+        }
+    });
+}
         const savedMode = localStorage.getItem('padhaku_mode');
         if (savedMode) {
             document.getElementById('splashScreen').classList.add('hidden');
