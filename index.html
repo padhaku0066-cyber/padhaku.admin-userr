@@ -3701,51 +3701,181 @@ if (!currentUser) {
     }
 
     // ==================== AUTH ====================
-    function openLogin() {
-        if (currentUser) { navigate('dashboard'); return; }
+    function switchAuthTab(tab) {
+    authTab = tab;
+    const isLogin = tab === 'login';
+    document.getElementById('authSubmitBtn').textContent = isLogin ? 'Login' : 'Create Account';
+    document.getElementById('tabLoginBtn').className = isLogin ? 'btn btn-gold' : 'btn btn-outline';
+    document.getElementById('tabSignupBtn').className = isLogin ? 'btn btn-outline' : 'btn btn-gold';
+    document.getElementById('authMsg').textContent = '';
+}
+
+function openLogin(tab = 'login', customMsg = '') {
+    if (currentUser && isProfileComplete()) { navigate('dashboard'); return; }
+    document.getElementById('loginModal').classList.remove('hidden');
+    if (currentUser && !isProfileComplete()) {
+        showStudentDetailsForm();
+        return;
+    }
+    document.getElementById('authStep').classList.remove('hidden');
+    document.getElementById('studentDetailsStep').classList.add('hidden');
+    document.getElementById('authSubtitle').textContent = customMsg || '2 free resources dekhne ke baad login karein.';
+    switchAuthTab(tab);
+}
+
+function closeLogin() {
+    document.getElementById('loginModal').classList.add('hidden');
+}
+
+function isProfileComplete() {
+    return Boolean(studentProfile?.full_name && studentProfile?.mobile && studentProfile?.class_name);
+}
+
+function showStudentDetailsForm() {
+    document.getElementById('authStep').classList.add('hidden');
+    document.getElementById('studentDetailsStep').classList.remove('hidden');
+    document.getElementById('spFullName').value = studentProfile?.full_name || currentUser?.user_metadata?.full_name || '';
+    document.getElementById('spMobile').value = studentProfile?.mobile || '';
+    document.getElementById('spClass').value = studentProfile?.class_name || '';
+    document.getElementById('spStream').value = studentProfile?.stream_or_exam || '';
+    document.getElementById('spSchool').value = studentProfile?.school || '';
+}
+
+async function loginWithGoogle() {
+    if (!supabaseClient) { showToast('Supabase ready nahi hai'); return; }
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin + window.location.pathname }
+    });
+    if (error) document.getElementById('authMsg').textContent = error.message;
+}
+
+async function handleEmailAuth() {
+    if (!supabaseClient) { showToast('Supabase ready nahi hai'); return; }
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPassword').value;
+    const msgEl = document.getElementById('authMsg');
+    msgEl.textContent = '';
+
+    if (!email || password.length < 6) {
+        msgEl.textContent = 'Valid email aur minimum 6-character password daalein.';
+        return;
+    }
+
+    const res = authTab === 'signup'
+        ? await supabaseClient.auth.signUp({ email, password })
+        : await supabaseClient.auth.signInWithPassword({ email, password });
+
+    if (res.error) { msgEl.textContent = res.error.message; return; }
+
+    if (authTab === 'signup' && !res.data.session) {
+        msgEl.style.color = '#15803d';
+        msgEl.textContent = 'Confirmation link aapke Gmail par bhej diya gaya hai. Verify karke login karein.';
+        return;
+    }
+    await syncStudentSession(res.data.session);
+}
+
+async function syncStudentSession(session) {
+    currentUser = session?.user || null;
+    if (!currentUser) {
+        studentProfile = null;
+        updateNavbar();
+        updateSplashAuthButton();
+        return;
+    }
+    const { data } = await supabaseClient
+        .from('profile')
+        .select('*')
+        .eq('id', currentUser.id)
+        .maybeSingle();
+
+    studentProfile = data || null;
+    updateNavbar();
+    updateSplashAuthButton();
+
+    if (!isProfileComplete()) {
         document.getElementById('loginModal').classList.remove('hidden');
-        document.getElementById('loginStep1').classList.remove('hidden');
-        document.getElementById('loginStep2').classList.add('hidden');
-        document.getElementById('loginStep3').classList.add('hidden');
-    }
-
-    function closeLogin() { document.getElementById('loginModal').classList.add('hidden'); }
-
-    function sendOTP() {
-        const mobile = document.getElementById('mobileNumber').value;
-        if (mobile.length !== 10) { showToast('Enter valid 10-digit mobile'); return; }
-        document.getElementById('loginStep1').classList.add('hidden');
-        document.getElementById('loginStep2').classList.remove('hidden');
-        showToast('OTP sent! Demo: 123456');
-    }
-
-    function verifyOTP() {
-        const otp = document.getElementById('otpInput').value;
-        const mobile = document.getElementById('mobileNumber').value;
-        if (otp === '123456') {
-            currentUser = { mobile, name: 'Student', joinedAt: new Date().toISOString() };
-            localStorage.setItem('padhaku_user', JSON.stringify(currentUser));
-            document.getElementById('loginStep2').classList.add('hidden');
-            document.getElementById('loginStep3').classList.remove('hidden');
-            showToast('Login successful! 🎉');
-            setTimeout(() => { closeLogin(); navigate('dashboard'); }, 1500);
-        } else {
-            showToast('Invalid OTP. Use: 123456');
+        showStudentDetailsForm();
+    } else {
+        closeLogin();
+        if (pendingResourceId) {
+            const rid = pendingResourceId;
+            pendingResourceId = null;
+            viewResource(rid);
         }
     }
+}
 
-    function backToStep1() {
-        document.getElementById('loginStep2').classList.add('hidden');
-        document.getElementById('loginStep1').classList.remove('hidden');
+async function saveStudentDetails() {
+    if (!currentUser || !supabaseClient) return;
+    const full_name = document.getElementById('spFullName').value.trim();
+    const mobile = document.getElementById('spMobile').value.trim();
+    const class_name = document.getElementById('spClass').value;
+    const stream_or_exam = document.getElementById('spStream').value.trim();
+    const school = document.getElementById('spSchool').value.trim();
+
+    if (!full_name || mobile.length !== 10 || !class_name) {
+        showToast('Name, 10-digit mobile aur Class bharna zaroori hai.');
+        return;
     }
 
-    function logout() {
-        currentUser = null;
-        localStorage.removeItem('padhaku_user');
-        navigate('home');
-        showToast('Logged out');
-    }
+    const payload = {
+        id: currentUser.id,
+        email: currentUser.email,
+        full_name,
+        mobile,
+        class_name,
+        stream_or_exam,
+        school,
+        role: studentProfile?.role || 'student'
+    };
 
+    const { data, error } = await supabaseClient
+        .from('profile')
+        .upsert(payload, { onConflict: 'id' })
+        .select()
+        .single();
+
+    if (error) { showToast('Save failed: ' + error.message); return; }
+
+    studentProfile = data;
+    updateNavbar();
+    updateSplashAuthButton();
+    closeLogin();
+    showToast('Profile saved! Welcome to PADHAKU 🎉');
+
+    if (pendingResourceId) {
+        const rid = pendingResourceId;
+        pendingResourceId = null;
+        viewResource(rid);
+    } else {
+        navigate('dashboard');
+    }
+}
+
+function updateSplashAuthButton() {
+    const btn = document.getElementById('splashAuthBtn');
+    if (!btn) return;
+    if (currentUser) {
+        const name = (studentProfile?.full_name || currentUser.user_metadata?.full_name || 'Account').split(' ')[0];
+        btn.textContent = `👤 ${name}`;
+        btn.onclick = () => { chooseMode('study'); navigate('dashboard'); };
+    } else {
+        btn.textContent = 'Sign Up / Login';
+        btn.onclick = () => openLogin('signup');
+    }
+}
+
+async function logout() {
+    if (supabaseClient) await supabaseClient.auth.signOut();
+    currentUser = null;
+    studentProfile = null;
+    updateNavbar();
+    updateSplashAuthButton();
+    navigate('home');
+    showToast('Logged out');
+}
     // ==================== DASHBOARD ====================
     function renderDashboard(container) {
         if (!currentUser) { openLogin(); return; }
