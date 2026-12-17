@@ -1727,7 +1727,12 @@ body {
     // ==================== STATE ====================
     let currentPage = 'home';
     let currentMode = 'study';
-    let currentUser = JSON.parse(localStorage.getItem('padhaku_user') || 'null');
+    const FREE_RESOURCE_LIMIT = 2;
+    let currentUser = null;
+    let studentProfile = null;
+    let authTab = 'login';
+    let guestViewedIds = JSON.parse(localStorage.getItem('padhaku_guest_views') || '[]');
+    let pendingResourceId = null;
     let currentTest = null;
     let testTimer = null;
     let testTimeLeft = 0;
