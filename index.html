@@ -3240,23 +3240,25 @@ body {
             return `https://www.youtube.com/embed/${id}`;
         } catch (e) { return null; }
     }
-if (!currentUser) {
-    const rid = String(id);
-    if (!guestViewedIds.includes(rid)) {
-        if (guestViewedIds.length >= FREE_RESOURCE_LIMIT) {
-            pendingResourceId = rid;
-            openLogin('signup', `Aapne ${FREE_RESOURCE_LIMIT} free resources dekh liye hain. Aage padhne ke liye Sign Up / Login karein.`);
-            return;
-        }
-        guestViewedIds.push(rid);
-        localStorage.setItem('padhaku_guest_views', JSON.stringify(guestViewedIds));
-    }
-}
     function viewResource(id) {
-        const resource = resources.find(r => String(r.id) === String(id));
-        if (!resource) return;
-        recentlyViewed = [resource, ...recentlyViewed.filter(r => String(r.id) !== String(id))].slice(0, 10);
-        localStorage.setItem('padhaku_recent', JSON.stringify(recentlyViewed));
+    const resource = resources.find(r => String(r.id) === String(id));
+    if (!resource) return;
+
+    if (!currentUser) {
+        const rid = String(id);
+        if (!guestViewedIds.includes(rid)) {
+            if (guestViewedIds.length >= FREE_RESOURCE_LIMIT) {
+                pendingResourceId = rid;
+                openLogin('signup', `Aapne ${FREE_RESOURCE_LIMIT} free resources dekh liye hain. Aage padhne ke liye Sign Up / Login karein.`);
+                return;
+            }
+            guestViewedIds.push(rid);
+            localStorage.setItem('padhaku_guest_views', JSON.stringify(guestViewedIds));
+        }
+    }
+
+    recentlyViewed = [resource, ...recentlyViewed.filter(r => String(r.id) !== String(id))].slice(0, 10);
+    // ...baaki code same
 
         const youtubeUrl = resource.youtube_url || (resource.type === 'Video' ? resource.url : '');
         if (resource.type === 'Video' || youtubeUrl) {
