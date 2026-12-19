@@ -374,7 +374,34 @@
         .student-bottom-nav .bn-center .bn-center-lbl { font-size: 0.64rem; font-weight: 800; color: #fff; margin-top: 1px; }
         @media (min-width: 1025px) { .student-bottom-nav { display: none; } }
         @media (max-width: 1024px) { body { padding-bottom: calc(82px + env(safe-area-inset-bottom)) !important; } .footer { padding-bottom: 100px !important; } }
-
+/* SMART BOARD / DESKTOP APP HOME FIX */
+.app-home-wrap { max-width: 1280px; margin: 0 auto; }
+@media (min-width: 768px) {
+    .app-hero-banner { margin: 16px 20px 16px; padding: 34px 32px; border-radius: 22px; }
+    .app-hero-title { font-size: 2.6rem; }
+    .app-hero-desc { font-size: 0.98rem; max-width: 60%; }
+    .app-hero-eyebrow { font-size: 0.8rem; }
+    .app-hero-pill { font-size: 0.76rem; padding: 4px 14px; }
+    .app-btn-gold, .app-btn-ghost { font-size: 0.92rem; padding: 11px 22px; }
+    .app-feature-grid { grid-template-columns: repeat(6, 1fr); gap: 12px; margin: 0 20px 16px; }
+    .app-feature-box { padding: 18px 10px; border-radius: 16px; }
+    .app-feature-ic { width: 48px; height: 48px; font-size: 1.5rem; margin-bottom: 8px; }
+    .app-feature-lbl { font-size: 0.84rem; }
+    .app-dark-strip { margin: 0 20px 18px; padding: 14px 22px; border-radius: 16px; }
+    .app-strip-title { font-size: 0.95rem; }
+    .app-strip-sub { font-size: 0.78rem; }
+    .app-sec-head { margin: 0 22px 10px; }
+    .app-sec-title { font-size: 1.2rem; }
+    .app-sec-more { font-size: 0.85rem; }
+    .app-course-row { margin: 0 20px 20px; gap: 14px; }
+    .app-course-card { padding: 20px 18px; min-height: 128px; border-radius: 18px; }
+    .app-course-name { font-size: 1.25rem; }
+    .app-course-sub { font-size: 0.85rem; }
+    .app-quick-row { margin: 0 20px 20px; gap: 12px; }
+    .app-quick-box { padding: 14px 8px; border-radius: 14px; }
+    .app-quick-ic { font-size: 1.5rem; }
+    .app-quick-lbl { font-size: 0.8rem; }
+}
         /* ============ DEEPSEEK-STYLE DARK LOGIN MODAL ============ */
         #loginModal { background: var(--auth-bg) !important; }
         #loginModal .modal { background: transparent !important; box-shadow: none !important; padding: 2rem 1.5rem !important; max-width: 420px !important; color: var(--auth-text); }
