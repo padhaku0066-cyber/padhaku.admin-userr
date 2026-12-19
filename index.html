@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"> 
     <title>PADHAKU - BBS Public School | Learn Today. Prepare for Tomorrow.</title>
     <meta name="description" content="PADHAKU is a premium educational platform offering study materials, video lectures, notes, practice questions, current affairs and preparation roadmaps for classes 1-12 and competitive exams.">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -25,6 +25,7 @@
             --auth-text: #e6e9ef; --auth-muted: #8b93a7; --auth-blue: #4d8dff;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { width: 100%; max-width: 100vw; overflow-x: clip; -webkit-text-size-adjust: 100%; }
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif; background: #f4f7fb; color: var(--navy-900); line-height: 1.6; overflow-x: hidden; }
         h1,h2,h3,h4,h5,h6 { font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; }
         a { text-decoration: none; color: inherit; }
