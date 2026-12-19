@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PADHAKU Admin Panel — BBS Public School</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    <style>
+        :root {
+            --navy-900: #102a43; --navy-800: #243b53; --navy-700: #334e68;
+            --navy-600: #486581; --navy-500: #627d98; --navy-400: #829ab1;
+            --navy-300: #9fb3c8; --navy-200: #bcccdc; --navy-100: #d9e2ec;
+            --navy-50: #f0f4f8; --gold-500: #f59e0b; --gold-600: #d97706;
+            --gold-100: #fef3c7; --white: #ffffff; --gray-50: #f9fafb;
+            --gray-100: #f3f4f6; --gray-200: #e5e7eb; --gray-300: #d1d5db;
+            --gray-500: #6b7280; --gray-700: #374151; --red-500: #ef4444;
+            --red-100: #fee2e2; --green-500: #10b981; --green-100: #d1fae5;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+            --shadow-xl: 0 20px 25px rgba(0,0,0,0.1);
+            --radius-sm: 0.375rem; --radius-md: 0.5rem;
+            --radius-lg: 0.75rem; --radius-xl: 1rem;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--gray-50); color: var(--navy-900); line-height: 1.6; overflow-x: hidden; }
+        h1,h2,h3,h4,h5,h6 { font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; }
+        button { cursor: pointer; font-family: inherit; border: none; outline: none; }
+        input, select, textarea { font-family: inherit; outline: none; }
+
+        .login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%); padding: 1rem; }
+        .login-card { background: var(--white); border-radius: var(--radius-xl); padding: 2.5rem; max-width: 400px; width: 100%; box-shadow: var(--shadow-xl); }
+        .login-logo { text-align: center; margin-bottom: 2rem; }
+        .login-logo h1 { font-size: 2rem; color: var(--navy-900); }
+        .login-logo span { color: var(--gold-500); }
+        .login-logo p { color: var(--gray-500); font-size: 0.9rem; }
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--navy-700); font-size: 0.9rem; }
+        .form-input { width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--navy-200); border-radius: var(--radius-md); font-size: 1rem; transition: all 0.2s; background: #fff; }
+        .form-input:focus { border-color: var(--navy-500); box-shadow: 0 0 0 3px rgba(51,78,104,0.1); }
+        .btn { padding: 0.75rem 1.5rem; border-radius: var(--radius-md); font-weight: 600; font-size: 0.9rem; transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.5rem; }
+        .btn-primary { background: var(--navy-800); color: var(--white); }
+        .btn-primary:hover { background: var(--navy-900); }
+        .btn-gold { background: var(--gold-500); color: var(--white); }
+        .btn-gold:hover { background: var(--gold-600); }
+        .btn-danger { background: var(--red-500); color: var(--white); }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-outline { background: var(--white); color: var(--navy-700); border: 1px solid var(--navy-200); }
+        .btn-outline:hover { background: var(--navy-50); }
+        .btn-sm { padding: 0.5rem 1rem; font-size: 0.8rem; }
+        .btn-block { width: 100%; justify-content: center; }
+
+        .admin-layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background: var(--navy-900); color: var(--white); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 100; transition: transform 0.3s; }
+        .sidebar-header { padding: 1.5rem; border-bottom: 1px solid var(--navy-700); }
+        .sidebar-header h2 { font-size: 1.5rem; color: var(--gold-500); }
+        .sidebar-nav { flex: 1; padding: 0.75rem 0; overflow-y: auto; }
+        .sidebar-link { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 1.5rem; color: var(--navy-300); transition: all 0.2s; cursor: pointer; font-size: 0.88rem; font-weight: 500; }
+        .sidebar-link:hover { background: var(--navy-800); color: var(--white); }
+        .sidebar-link.active { background: var(--navy-800); color: var(--gold-500); border-left: 3px solid var(--gold-500); }
+        .sidebar-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--navy-700); }
+        .main-content { flex: 1; margin-left: 260px; padding: 2rem; min-width: 0; }
+        .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; gap: 1rem; }
+        .topbar h1 { font-size: 1.75rem; }
+        .hamburger { display: none; background: var(--navy-800); color: var(--white); padding: 0.5rem; border-radius: var(--radius-md); font-size: 1.25rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: var(--white); border-radius: var(--radius-lg); padding: 1.25rem; box-shadow: var(--shadow-sm); }
+        .stat-card h3 { font-size: 0.85rem; color: var(--gray-500); margin-bottom: 0.4rem; }
+        .stat-card .stat-value { font-size: 1.85rem; font-weight: 800; color: var(--navy-900); }
+        .card { background: var(--white); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-sm); margin-bottom: 1.5rem; }
+        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem; }
+        .card-title { font-size: 1.2rem; }
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 0.7rem; background: var(--navy-50); color: var(--navy-700); font-weight: 600; font-size: 0.82rem; white-space: nowrap; }
+        td { padding: 0.7rem; border-bottom: 1px solid var(--gray-200); font-size: 0.84rem; }
+        tr:hover { background: var(--gray-50); }
+        .badge { display: inline-block; padding: 0.22rem 0.7rem; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+        .badge-published { background: var(--green-100); color: var(--green-500); }
+        .badge-draft { background: var(--gray-100); color: var(--gray-500); }
+        .badge-admin { background: var(--gold-100); color: var(--gold-600); }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 1rem; animation: fadeIn 0.2s; }
+        .modal { background: var(--white); border-radius: var(--radius-xl); padding: 1.75rem; max-width: 620px; width: 100%; max-height: 90vh; overflow-y: auto; position: relative; }
+        .modal-close { position: absolute; top: 1rem; right: 1rem; background: transparent; font-size: 1.5rem; color: var(--gray-500); }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--navy-900); color: #fff; padding: 0.9rem 1.25rem; border-radius: 10px; box-shadow: var(--shadow-xl); z-index: 300; max-width: 90vw; font-size: 0.88rem; }
+        .toast-success { background: var(--green-500); }
+        .toast-error { background: var(--red-500); }
+        .hidden { display: none !important; }
+        .role-banner { padding: .7rem 1rem; border-radius: var(--radius-lg); margin-bottom: 1rem; font-size: .88rem; }
+        .role-banner.owner { background: var(--gold-100); color: var(--gold-600); }
+        .role-banner.helper { background: var(--navy-50); color: var(--navy-700); border: 1px solid var(--navy-100); }
+        .loading-spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid var(--navy-200); border-top-color: var(--navy-800); border-radius: 50%; animation: spin 0.6s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 1rem; }
+            .hamburger { display: block; }
+            .topbar h1 { font-size: 1.25rem; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .modal { padding: 1.25rem; margin: 0.5rem; }
+        }
+        .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 90; }
+        .sidebar-overlay.open { display: block; }
+        .color-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+        .color-card { border: 1px solid var(--navy-100); border-radius: 12px; padding: 0.85rem; text-align: center; }
+        .color-card input[type="color"] { width: 100%; height: 42px; border: none; border-radius: 8px; cursor: pointer; }
+        .color-card label { display: block; font-size: 0.75rem; font-weight: 700; margin-top: 0.35rem; }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-card">
+            <div class="login-logo">
+                <h1>PADHAKU<span>.</span></h1>
+                <p>Admin Panel — BBS Public School</p>
+            </div>
+            <div id="loginForm">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" class="form-input" id="loginEmail" placeholder="admin@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" class="form-input" id="loginPassword" placeholder="Enter your password" onkeypress="if(event.key==='Enter') handleLogin()">
+                </div>
+                <div id="loginError" class="hidden" style="color: var(--red-500); margin-bottom: 1rem; font-size: 0.88rem;"></div>
+                <button class="btn btn-gold btn-block" onclick="handleLogin()" id="loginBtn">Login</button>
+            </div>
+            <div id="loginLoading" class="hidden" style="text-align: center; padding: 2rem;">
+                <div class="loading-spinner" style="width: 40px; height: 40px; border-width: 3px;"></div>
+                <p style="margin-top: 1rem; color: var(--gray-500);">Authenticating...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Layout -->
+    <div id="adminLayout" class="admin-layout hidden">
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>PADHAKU Admin</h2>
+                <p style="font-size: 0.78rem; color: var(--navy-300);">Content & Theme Management</p>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="sidebar-link active" data-page="dashboard" onclick="switchPage('dashboard')">📊 Dashboard</div>
+                <div class="sidebar-link" data-page="notices" onclick="switchPage('notices')">📢 Notices</div>
+                <div class="sidebar-link" data-page="announcements" onclick="switchPage('announcements')">📣 Announcements</div>
+                <div class="sidebar-link" data-page="materials" onclick="switchPage('materials')">📚 Materials</div>
+                <div class="sidebar-link" data-page="subjects" onclick="switchPage('subjects')">📖 Subjects & Chapters</div>
+                <div class="sidebar-link" data-page="videos" onclick="switchPage('videos')">🎬 Videos</div>
+                <div class="sidebar-link" data-page="news" onclick="switchPage('news')">📰 News</div>
+                <div class="sidebar-link" data-page="current-affairs" onclick="switchPage('current-affairs')">🌍 Current Affairs</div>
+                <div class="sidebar-link" data-page="tests" onclick="switchPage('tests')">✍️ Tests & Quizzes</div>
+                <div class="sidebar-link" data-page="roadmaps" onclick="switchPage('roadmaps')">🗺️ Roadmaps</div>
+                <div class="sidebar-link" data-page="skill-categories" onclick="switchPage('skill-categories')">🚀 Skill Categories</div>
+                <div class="sidebar-link" data-page="skill-resources" onclick="switchPage('skill-resources')">🎓 Skill Resources</div>
+                <div class="sidebar-link" data-page="about" onclick="switchPage('about')">👤 About Padhaku</div>
+                <div class="sidebar-link" data-page="students" onclick="switchPage('students')">👨‍🎓 Students</div>
+                <div class="sidebar-link" data-page="theme" onclick="switchPage('theme')">🎨 Theme & Colors</div>
+                <div class="sidebar-link" data-page="settings" onclick="switchPage('settings')">⚙️ Home & Footer Settings</div>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn btn-danger btn-block" onclick="handleLogout()">Logout</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="topbar">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                    <h1 id="pageTitle">Dashboard</h1>
+                </div>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <span id="adminName" style="font-weight: 600; color: var(--navy-700); font-size: .9rem;"></span>
+                </div>
+            </div>
+            <div id="pageContent"></div>
+        </main>
+    </div>
+
+    <div class="toast hidden" id="toast"></div>
+    <div id="modalContainer"></div>
+
+    <script>
+    // ==================== SUPABASE ====================
+    const SUPABASE_URL = 'https://ozrvpbziwpkfkejafjnm.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_aeCYoS9jRAAqPHIGa6Uz6Q_XY_7l7Lj';
+    const SITE_MEDIA_BUCKET = 'site-media';
+    let supabaseClient = null;
+
+    function initializeSupabase() {
+        try {
+            if (!window.supabase || typeof window.supabase.createClient !== 'function') throw new Error('Supabase library failed to load.');
+            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+                auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+            });
+            return true;
+        } catch (error) { console.error('Supabase init failed:', error); supabaseClient = null; return false; }
+    }
+    initializeSupabase();
+
+    // ==================== STATE ====================
+    let currentPage = 'dashboard';
+    let currentUser = null;
+    let currentProfile = null;
+
+    const OWNER_ROLE = 'admin';
+    const CONTENT_MANAGER_ROLE = 'content_manager';
+    const CONTENT_MANAGER_PAGES = new Set([
+        'dashboard', 'notices', 'announcements', 'materials', 'subjects', 'videos', 'news',
+        'current-affairs', 'tests', 'roadmaps', 'skill-categories', 'skill-resources', 'theme'
+    ]);
+    const OWNER_ONLY_PAGES = new Set(['about', 'students', 'settings']);
+
+    function normalizeRole(value) { return String(value || '').trim().toLowerCase().replace(/[\s-]+/g, '_'); }
+    function getCurrentRole() { return normalizeRole(currentProfile?.role); }
+    function isOwner() { return getCurrentRole() === OWNER_ROLE; }
+    function isContentManager() { return getCurrentRole() === CONTENT_MANAGER_ROLE; }
+    function canAccessPage(page) { if (isOwner()) return true; return isContentManager() && CONTENT_MANAGER_PAGES.has(page); }
+
+    const defaultSiteSettings = {
+        primary_color: '#102a43', secondary_color: '#243b53', accent_color: '#f59e0b',
+        background_color: '#ffffff', text_color: '#102a43',
+        pw_blue_color: '#1a73e8', pw_yellow_color: '#ffc107', pw_orange_color: '#ff6f00',
+        hero_title: 'Learn Today.\nPrepare for Tomorrow.',
+        hero_subtitle: 'Study materials, video lectures, notes, practice questions, current affairs and preparation roadmaps—all in one place.',
+        hero_badge: "🏫 BBS Public School's Learning Platform",
+        hero_button_1: 'Start Learning →', hero_button_2: 'Explore Courses',
+        hero_feature_1: 'Free Study Materials', hero_feature_2: 'Expert-curated Content',
+        hero_feature_3: 'Chapter-wise Tests', hero_feature_4: 'Preparation Roadmaps',
+        stat_1_num: '10K+', stat_1_label: 'Active Students',
+        stat_2_num: '500+', stat_2_label: 'Study Materials',
+        stat_3_num: '50+', stat_3_label: 'Exams Covered',
+        stat_4_num: '100%', stat_4_label: 'Free Forever',
+        explore_title: 'Explore Padhaku', explore_subtitle: 'Everything you need to prepare smarter',
+        materials_title: 'Latest Materials', materials_subtitle: 'Hand-picked resources to get you started',
+        roadmaps_title: 'Popular Roadmaps', roadmaps_subtitle: 'Step-by-step plans trusted by toppers',
+        news_title: 'Education News', news_subtitle: 'Latest updates from the education world',
+        cta_title: 'Ready to start learning?', cta_subtitle: 'Join thousands of students preparing smarter with PADHAKU.',
+        cta_button: 'Student Login →',
+        quick_access_title: 'Quick Access', announcement: '',
+        footer_text: '© 2024 PADHAKU — BBS Public School. All rights reserved.'
+    };
+
+    const defaultStructure = {
+        classes: Array.from({length: 12}, (_, i) => ({ id: i + 1, name: `Class ${i+1}`, subjects: [] })),
+        streams: [
+            { name: 'Science', subjects: ['Physics', 'Chemistry', 'Mathematics', 'Biology', 'English'] },
+            { name: 'Commerce', subjects: ['Accountancy', 'Business Studies', 'Economics', 'Mathematics', 'English'] },
+            { name: 'Humanities / Arts', subjects: ['History', 'Political Science', 'Geography', 'Economics', 'Sociology', 'Psychology', 'English'] }
+        ]
+    };
+
+    // ==================== HELPERS ====================
+    function esc(v) { return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
+
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.className = 'toast';
+        if (type === 'success') toast.classList.add('toast-success');
+        else if (type === 'error') toast.classList.add('toast-error');
+        clearTimeout(toast._timeout);
+        toast._timeout = setTimeout(() => toast.classList.add('hidden'), 4000);
+    }
+
+    function friendlyError(e) {
+        const msg = String(e?.message || e || 'Unknown error');
+        if (/bucket.*not.*found/i.test(msg)) return 'Storage bucket "site-media" missing. Create it in Supabase.';
+        if (/row-level security|permission denied|violates row-level/i.test(msg)) return 'Permission denied by Supabase RLS. Check your policies.';
+        if (/relation .* does not exist|column .* does not exist/i.test(msg)) return msg + ' — a table or column is missing in Supabase.';
+        if (/duplicate key/i.test(msg)) return 'A record with this value already exists.';
+        if (/Invalid login credentials/i.test(msg)) return 'Wrong email or password.';
+        return msg;
+    }
+
+    async function getSettings() {
+        const { data, error } = await supabaseClient.from('site_settings').select('settings').eq('id', 1).maybeSingle();
+        if (error) throw error;
+        return { ...defaultSiteSettings, ...(data?.settings || {}) };
+    }
+
+    async function saveSettings(patch) {
+        const current = await getSettings();
+        const next = { ...current, ...patch };
+        const { error } = await supabaseClient.from('site_settings').upsert({ id: 1, settings: next, updated_at: new Date().toISOString() });
+        if (error) throw error;
+        return next;
+    }
+
+    async function getStructure() {
+        const s = await getSettings();
+        return s.academic_structure || JSON.parse(JSON.stringify(defaultStructure));
+    }
+    async function saveStructure(structure) { await saveSettings({ academic_structure: structure }); }
+
+    // ==================== AUTH ====================
+    async function checkSession() {
+        if (!supabaseClient) { showLoginError('Auth service failed. Refresh page.'); return; }
+        try {
+            const { data: { session }, error } = await supabaseClient.auth.getSession();
+            if (error) throw error;
+            if (session) await verifyAdmin(session.user);
+        } catch (e) { console.error(e); }
+    }
+
+    async function verifyAdmin(user) {
+        if (!supabaseClient) return false;
+        try {
+            const { data: profile, error } = await supabaseClient.from('profile').select('*').eq('id', user.id).maybeSingle();
+            if (error) throw error;
+            if (!profile) { await supabaseClient.auth.signOut(); showLoginError('This account has no matching profile record.'); return false; }
+            const role = normalizeRole(profile.role);
+            if (profile && (role === OWNER_ROLE || role === CONTENT_MANAGER_ROLE)) {
+                currentUser = user; currentProfile = profile;
+                showAdminPanel(); return true;
+            } else { await supabaseClient.auth.signOut(); showLoginError('Access denied. Not authorized.'); return false; }
+        } catch (e) { console.error(e); await supabaseClient.auth.signOut(); showLoginError(friendlyError(e)); return false; }
+    }
+
+    async function handleLogin() {
+        const errorEl = document.getElementById('loginError');
+        errorEl.classList.add('hidden');
+        if (!supabaseClient) { showLoginError('Auth service not loaded.'); return; }
+        const email = document.getElementById('loginEmail').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        if (!email || !password) { showLoginError('Enter email and password'); return; }
+        showLoginLoading(true);
+        try {
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            if (data.user) await verifyAdmin(data.user);
+        } catch (e) { showLoginError(friendlyError(e)); }
+        finally { showLoginLoading(false); }
+    }
+
+    async function handleLogout() {
+        try { await supabaseClient.auth.signOut(); currentUser = null; currentProfile = null; showLoginScreen(); showToast('Logged out', 'success'); }
+        catch (e) { showToast('Error logging out', 'error'); }
+    }
+
+    function showLoginScreen() {
+        document.getElementById('loginScreen').classList.remove('hidden');
+        document.getElementById('adminLayout').classList.add('hidden');
+        document.getElementById('loginForm').classList.remove('hidden');
+        document.getElementById('loginLoading').classList.add('hidden');
+    }
+
+    function showAdminPanel() {
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('adminLayout').classList.remove('hidden');
+        const roleLabel = isOwner() ? 'Owner' : 'Content Manager';
+        document.getElementById('adminName').textContent = `${currentProfile?.full_name || currentUser?.email || 'User'} • ${roleLabel}`;
+        applyRoleToSidebar();
+        switchPage('dashboard');
+    }
+
+    function showLoginError(message) { const el = document.getElementById('loginError'); el.textContent = message; el.classList.remove('hidden'); }
+    function showLoginLoading(show) {
+        document.getElementById('loginForm').classList.toggle('hidden', show);
+        document.getElementById('loginLoading').classList.toggle('hidden', !show);
+        document.getElementById('loginBtn').disabled = show;
+    }
+
+    // ==================== SIDEBAR ====================
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebarOverlay').classList.toggle('open');
+    }
+
+    function applyRoleToSidebar() {
+        document.querySelectorAll('.sidebar-link').forEach(link => {
+            const page = link.dataset.page;
+            const allowed = canAccessPage(page);
+            link.style.display = allowed ? '' : 'none';
+            link.setAttribute('aria-hidden', allowed ? 'false' : 'true');
+        });
+        const header = document.querySelector('.sidebar-header p');
+        if (header) header.textContent = isOwner() ? 'Owner • Full Control' : 'Content Manager • Content Only';
+    }
+
+    function switchPage(page) {
+        if (!canAccessPage(page)) {
+            showToast('You do not have permission to open this section.', 'error');
+            if (page !== 'dashboard') switchPage('dashboard');
+            return;
+        }
+        currentPage = page;
+        applyRoleToSidebar();
+        document.querySelectorAll('.sidebar-link').forEach(link => {
+            link.classList.remove('active');
+            if (link.dataset.page === page) link.classList.add('active');
+        });
+        const titles = {
+            'dashboard': 'Dashboard', 'notices': 'Notices', 'announcements': 'Announcements',
+            'materials': 'Additional Materials', 'about': 'About Padhaku',
+            'subjects': 'Subjects & Chapters', 'videos': 'Videos', 'news': 'News',
+            'current-affairs': 'Current Affairs', 'tests': 'Tests & Quizzes',
+            'roadmaps': 'Roadmaps', 'students': 'Students', 'theme': 'Theme & Colors',
+            'settings': 'Home & Footer Settings', 'skill-categories': 'Skill Categories', 'skill-resources': 'Skill Resources'
+        };
+        document.getElementById('pageTitle').textContent = titles[page] || 'Dashboard';
+        if (window.innerWidth <= 768) toggleSidebar();
+        const content = document.getElementById('pageContent');
+        switch(page) {
+            case 'dashboard': renderDashboard(content); break;
+            case 'notices': renderNoticesAdmin(content); break;
+            case 'announcements': renderAnnouncementsAdmin(content); break;
+            case 'materials': renderMaterials(content); break;
+            case 'about': renderAboutPadhaku(content); break;
+            case 'subjects': renderSubjects(content); break;
+            case 'videos': renderVideos(content); break;
+            case 'news': renderNews(content); break;
+            case 'current-affairs': renderCurrentAffairs(content); break;
+            case 'tests': renderTests(content); break;
+            case 'roadmaps': renderRoadmaps(content); break;
+            case 'students': renderStudents(content); break;
+            case 'theme': renderThemeSettings(content); break;
+            case 'settings': renderSettings(content); break;
+            case 'skill-categories': renderSkillCategoriesAdmin(content); break;
+            case 'skill-resources': renderSkillResourcesAdmin(content); break;
+        }
+    }
+
+    // ==================== DASHBOARD ====================
+    async function renderDashboard(container) {
+        container.innerHTML = '<div style="text-align:center;padding:3rem;"><div class="loading-spinner"></div></div>';
+        try {
+            const profileCountPromise = isOwner()
+                ? supabaseClient.from('profile').select('*', { count: 'exact', head: true })
+                : Promise.resolve({ count: null, error: null });
+            const [s, m, v, n, ca, t, sc, sr, nt, an] = await Promise.all([
+                profileCountPromise,
+                supabaseClient.from('materials').select('*', { count: 'exact', head: true }),
+                supabaseClient.from('videos').select('*', { count: 'exact', head: true }),
+                supabaseClient.from('news').select('*', { count: 'exact', head: true }),
+                supabaseClient.from('current_affairs').select('*', { count: 'exact', head: true }),
+                supabaseClient.from('tests').select('*', { count: 'exact', head: true }),
+                supabaseClient.from('skill_categories').select('*', { count: 'exact', head: true }),
+                supabaseClient.from('skill_resources').select('*', { count: 'exact', head: true }),
+                supabaseClient.from('notices').select('*', { count: 'exact', head: true }).then(r => r.error ? { count: 0 } : r),
+                supabaseClient.from('announcements').select('*', { count: 'exact', head: true }).then(r => r.error ? { count: 0 } : r)
+            ]);
+            container.innerHTML = `
+                <div class="role-banner ${isOwner() ? 'owner' : 'helper'}">
+                    <strong>${isOwner() ? 'Owner access' : 'Content Manager access'}</strong> — ${isOwner() ? 'You have full control over PADHAKU.' : 'You can manage content sections only.'}
+                </div>
+                <div class="stats-grid">
+                    ${isOwner() ? `<div class="stat-card"><h3>Total Users</h3><div class="stat-value">${s.count || 0}</div></div>` : ''}
+                    <div class="stat-card"><h3>Notices</h3><div class="stat-value">${nt.count || 0}</div></div>
+                    <div class="stat-card"><h3>Announcements</h3><div class="stat-value">${an.count || 0}</div></div>
+                    <div class="stat-card"><h3>Materials</h3><div class="stat-value">${m.count || 0}</div></div>
+                    <div class="stat-card"><h3>Videos</h3><div class="stat-value">${v.count || 0}</div></div>
+                    <div class="stat-card"><h3>News</h3><div class="stat-value">${n.count || 0}</div></div>
+                    <div class="stat-card"><h3>Current Affairs</h3><div class="stat-value">${ca.count || 0}</div></div>
+                    <div class="stat-card"><h3>Tests</h3><div class="stat-value">${t.count || 0}</div></div>
+                    <div class="stat-card"><h3>Skill Categories</h3><div class="stat-value">${sc?.count || 0}</div></div>
+                    <div class="stat-card"><h3>Skill Resources</h3><div class="stat-value">${sr?.count || 0}</div></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title">Quick Actions</h2></div>
+                    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+                        <button class="btn btn-gold" onclick="switchPage('notices')">+ Notice</button>
+                        <button class="btn btn-gold" onclick="switchPage('announcements')">+ Announcement</button>
+                        <button class="btn btn-primary" onclick="switchPage('materials')">+ Material</button>
+                        <button class="btn btn-primary" onclick="switchPage('videos')">+ Video</button>
+                        <button class="btn btn-primary" onclick="switchPage('news')">+ News</button>
+                        <button class="btn btn-primary" onclick="switchPage('tests')">+ Test</button>
+                        <button class="btn btn-primary" onclick="switchPage('roadmaps')">+ Roadmap</button>
+                        <button class="btn btn-primary" onclick="switchPage('theme')">🎨 Colors</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title">Signed-in Account</h2></div>
+                    <p><strong>Name:</strong> ${esc(currentProfile?.full_name || 'N/A')}</p>
+                    <p><strong>Email:</strong> ${esc(currentUser?.email || 'N/A')}</p>
+                    <p><strong>Role:</strong> <span class="badge ${isOwner() ? 'badge-admin' : 'badge-published'}">${isOwner() ? 'Owner' : 'Content Manager'}</span></p>
+                </div>
+            `;
+        } catch (e) { container.innerHTML = `<p style="color:var(--red-500);">Error: ${esc(friendlyError(e))}</p>`; }
+    }
+
+    // ==================== NOTICES (NEW) ====================
+    async function renderNoticesAdmin(container) {
+        container.innerHTML = '<div style="text-align:center;padding:3rem;"><div class="loading-spinner"></div></div>';
+        try {
+            const { data, error } = await supabaseClient.from('notices').select('*').order('created_at', { ascending: false });
+            if (error) throw error;
+            const notices = data || [];
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Notices (${notices.length})</h2>
+                        <button class="btn btn-gold" onclick="showNoticeForm()">+ Add Notice</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>Title</th><th>Priority</th><th>Date</th><th>Published</th><th>Actions</th></tr></thead>
+                            <tbody>
+                                ${notices.length ? notices.map(n => `
+                                    <tr>
+                                        <td>${esc(n.title)}</td>
+                                        <td><span class="badge ${n.priority === 'high' ? 'badge-admin' : 'badge-draft'}">${esc(n.priority || 'normal')}</span></td>
+                                        <td>${esc((n.created_at || '').slice(0,10))}</td>
+                                        <td><span class="badge ${n.published ? 'badge-published' : 'badge-draft'}">${n.published ? 'Published' : 'Draft'}</span></td>
+                                        <td>
+                                            <button class="btn btn-primary btn-sm" onclick="showNoticeForm('${n.id}')">Edit</button>
+                                            <button class="btn btn-danger btn-sm" onclick="deleteNotice('${n.id}')">Delete</button>
+                                        </td>
+                                    </tr>`).join('') : '<tr><td colspan="5" style="text-align:center;">No notices yet</td></tr>'}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>`;
+        } catch (e) {
+            container.innerHTML = `<div class="card"><p style="color:var(--red-500);">Table "notices" not found or error: ${esc(friendlyError(e))}</p><p style="color:var(--gray-500);margin-top:.5rem;font-size:.85rem;">Supabase me ye table banayein:<br><code>create table notices (id bigint generated by default as identity primary key, title text, description text, priority text default 'normal', image_url text, published boolean default true, created_at timestamp default now());</code></p></div>`;
+        }
+    }
+
+    function showNoticeForm(id = null) {
+        const modal = document.createElement('div'); modal.className = 'modal-overlay';
+        modal.innerHTML = `<div class="modal"><button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button><h2 style="margin-bottom:1rem;">${id ? 'Edit' : 'Add'} Notice</h2><div id="noticeFormContent"><div style="text-align:center;padding:1.5rem;"><div class="loading-spinner"></div></div></div><div style="display:flex;gap:0.5rem;margin-top:1.25rem;"><button class="btn btn-primary" onclick="saveNotice('${id || ''}')">Save</button><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button></div></div>`;
+        document.getElementById('modalContainer').appendChild(modal);
+        if (id) loadNoticeForEdit(id); else document.getElementById('noticeFormContent').innerHTML = noticeFormHTML();
+    }
+    async function loadNoticeForEdit(id) {
+        try {
+            const { data, error } = await supabaseClient.from('notices').select('*').eq('id', id).single();
+            if (error) throw error;
+            document.getElementById('noticeFormContent').innerHTML = noticeFormHTML(data);
+        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+    function noticeFormHTML(n = null) {
+        return `
+            <div class="form-group"><label>Title *</label><input class="form-input" id="noticeTitle" value="${esc(n?.title)}" placeholder="Important notice title"></div>
+            <div class="form-group"><label>Description</label><textarea class="form-input" id="noticeDescription" rows="4">${esc(n?.description)}</textarea></div>
+            <div class="form-group"><label>Priority</label><select class="form-input" id="noticePriority">
+                <option value="normal" ${n?.priority !== 'high' ? 'selected' : ''}>Normal</option>
+                <option value="high" ${n?.priority === 'high' ? 'selected' : ''}>High (Important badge)</option>
+            </select></div>
+            ${adminImageField({label:'Notice Image', inputId:'noticeImageUrl', value:n?.image_url, folder:'notices/images', previewId:'noticeImagePreview'})}
+            <div class="form-group"><label style="display:flex;align-items:center;gap:0.5rem;"><input type="checkbox" id="noticePublished" ${n?.published !== false ? 'checked' : ''}> Published</label></div>`;
+    }
+    async function saveNotice(id) {
+        const payload = {
+            title: document.getElementById('noticeTitle').value.trim(),
+            description: document.getElementById('noticeDescription').value.trim(),
+            priority: document.getElementById('noticePriority').value,
+            image_url: document.getElementById('noticeImageUrl').value.trim(),
+            published: document.getElementById('noticePublished').checked,
+            created_at: new Date().toISOString()
+        };
+        if (!payload.title) { showToast('Title required', 'error'); return; }
+        try {
+            let result = id ? await supabaseClient.from('notices').update(payload).eq('id', id) : await supabaseClient.from('notices').insert(payload).select();
+            if (result.error) throw result.error;
+            document.querySelector('.modal-overlay')?.remove();
+            showToast('Notice saved!', 'success');
+            switchPage('notices');
+        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+    async function deleteNotice(id) {
+        if (!confirm('Delete this notice?')) return;
+        try { const { error } = await supabaseClient.from('notices').delete().eq('id', id); if (error) throw error; showToast('Deleted', 'success'); switchPage('notices'); }
+        catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+
+    // ==================== ANNOUNCEMENTS (NEW) ====================
+    async function renderAnnouncementsAdmin(container) {
+        container.innerHTML = '<div style="text-align:center;padding:3rem;"><div class="loading-spinner"></div></div>';
+        try {
+            const { data, error } = await supabaseClient.from('announcements').select('*').order('created_at', { ascending: false });
+            if (error) throw error;
+            const items = data || [];
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Announcements (${items.length})</h2>
+                        <button class="btn btn-gold" onclick="showAnnouncementForm()">+ Add Announcement</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>Title</th><th>Date</th><th>Published</th><th>Actions</th></tr></thead>
+                            <tbody>
+                                ${items.length ? items.map(a => `
+                                    <tr>
+                                        <td>${esc(a.title)}</td>
+                                        <td>${esc((a.created_at || '').slice(0,10))}</td>
+                                        <td><span class="badge ${a.published ? 'badge-published' : 'badge-draft'}">${a.published ? 'Published' : 'Draft'}</span></td>
+                                        <td>
+                                            <button class="btn btn-primary btn-sm" onclick="showAnnouncementForm('${a.id}')">Edit</button>
+                                            <button class="btn btn-danger btn-sm" onclick="deleteAnnouncement('${a.id}')">Delete</button>
+                                        </td>
+                                    </tr>`).join('') : '<tr><td colspan="4" style="text-align:center;">No announcements yet</td></tr>'}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>`;
+        } catch (e) {
+            container.innerHTML = `<div class="card"><p style="color:var(--red-500);">Table "announcements" not found or error: ${esc(friendlyError(e))}</p><p style="color:var(--gray-500);margin-top:.5rem;font-size:.85rem;">Supabase me ye table banayein:<br><code>create table announcements (id bigint generated by default as identity primary key, title text, description text, image_url text, published boolean default true, created_at timestamp default now());</code></p></div>`;
+        }
+    }
+
+    function showAnnouncementForm(id = null) {
+        const modal = document.createElement('div'); modal.className = 'modal-overlay';
+        modal.innerHTML = `<div class="modal"><button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button><h2 style="margin-bottom:1rem;">${id ? 'Edit' : 'Add'} Announcement</h2><div id="annFormContent"><div style="text-align:center;padding:1.5rem;"><div class="loading-spinner"></div></div></div><div style="display:flex;gap:0.5rem;margin-top:1.25rem;"><button class="btn btn-primary" onclick="saveAnnouncement('${id || ''}')">Save</button><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button></div></div>`;
+        document.getElementById('modalContainer').appendChild(modal);
+        if (id) loadAnnouncementForEdit(id); else document.getElementById('annFormContent').innerHTML = announcementFormHTML();
+    }
+    async function loadAnnouncementForEdit(id) {
+        try {
+            const { data, error } = await supabaseClient.from('announcements').select('*').eq('id', id).single();
+            if (error) throw error;
+            document.getElementById('annFormContent').innerHTML = announcementFormHTML(data);
+        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+    function announcementFormHTML(a = null) {
+        return `
+            <div class="form-group"><label>Title *</label><input class="form-input" id="annTitle" value="${esc(a?.title)}"></div>
+            <div class="form-group"><label>Description</label><textarea class="form-input" id="annDescription" rows="4">${esc(a?.description)}</textarea></div>
+            ${adminImageField({label:'Banner Image', inputId:'annImageUrl', value:a?.image_url, folder:'announcements/images', previewId:'annImagePreview'})}
+            <div class="form-group"><label style="display:flex;align-items:center;gap:0.5rem;"><input type="checkbox" id="annPublished" ${a?.published !== false ? 'checked' : ''}> Published</label></div>`;
+    }
+    async function saveAnnouncement(id) {
+        const payload = {
+            title: document.getElementById('annTitle').value.trim(),
+            description: document.getElementById('annDescription').value.trim(),
+            image_url: document.getElementById('annImageUrl').value.trim(),
+            published: document.getElementById('annPublished').checked,
+            created_at: new Date().toISOString()
+        };
+        if (!payload.title) { showToast('Title required', 'error'); return; }
+        try {
+            let result = id ? await supabaseClient.from('announcements').update(payload).eq('id', id) : await supabaseClient.from('announcements').insert(payload).select();
+            if (result.error) throw result.error;
+            document.querySelector('.modal-overlay')?.remove();
+            showToast('Announcement saved!', 'success');
+            switchPage('announcements');
+        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+    async function deleteAnnouncement(id) {
+        if (!confirm('Delete this announcement?')) return;
+        try { const { error } = await supabaseClient.from('announcements').delete().eq('id', id); if (error) throw error; showToast('Deleted', 'success'); switchPage('announcements'); }
+        catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+
+    // ==================== THEME & COLORS (NEW) ====================
+    async function renderThemeSettings(container) {
+        container.innerHTML = '<div style="text-align:center;padding:3rem;"><div class="loading-spinner"></div></div>';
+        try {
+            const s = await getSettings();
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title">🎨 Theme & Brand Colors</h2></div>
+                    <p style="color:var(--gray-500);margin-bottom:1rem;">Ye colors public website (index.html) par live apply hote hain.</p>
+                    <div class="color-grid">
+                        <div class="color-card"><input type="color" id="colPrimary" value="${esc(s.primary_color || '#102a43')}"><label>Primary (Navy 900)</label></div>
+                        <div class="color-card"><input type="color" id="colSecondary" value="${esc(s.secondary_color || '#243b53')}"><label>Secondary (Navy 800)</label></div>
+                        <div class="color-card"><input type="color" id="colAccent" value="${esc(s.accent_color || '#f59e0b')}"><label>Accent (Gold)</label></div>
+                        <div class="color-card"><input type="color" id="colPwBlue" value="${esc(s.pw_blue_color || '#1a73e8')}"><label>PW Blue</label></div>
+                        <div class="color-card"><input type="color" id="colPwYellow" value="${esc(s.pw_yellow_color || '#ffc107')}"><label>PW Yellow</label></div>
+                        <div class="color-card"><input type="color" id="colPwOrange" value="${esc(s.pw_orange_color || '#ff6f00')}"><label>PW Orange</label></div>
+                        <div class="color-card"><input type="color" id="colBg" value="${esc(s.background_color || '#ffffff')}"><label>Background</label></div>
+                        <div class="color-card"><input type="color" id="colText" value="${esc(s.text_color || '#102a43')}"><label>Text Color</label></div>
+                    </div>
+                    <button class="btn btn-gold" style="margin-top:1.5rem;" onclick="saveThemeColors()">💾 Save Theme Colors</button>
+                </div>`;
+        } catch (e) { container.innerHTML = `<p style="color:var(--red-500);">Error: ${esc(friendlyError(e))}</p>`; }
+    }
+
+    async function saveThemeColors() {
+        try {
+            await saveSettings({
+                primary_color: document.getElementById('colPrimary').value,
+                secondary_color: document.getElementById('colSecondary').value,
+                accent_color: document.getElementById('colAccent').value,
+                pw_blue_color: document.getElementById('colPwBlue').value,
+                pw_yellow_color: document.getElementById('colPwYellow').value,
+                pw_orange_color: document.getElementById('colPwOrange').value,
+                background_color: document.getElementById('colBg').value,
+                text_color: document.getElementById('colText').value
+            });
+            showToast('Theme colors saved! Public site will pick them up.', 'success');
+        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+
+    // ==================== MATERIALS (UPDATED: All Materials + Class/Subject/Stream) ====================
+    async function renderMaterials(container) {
+        container.innerHTML = '<div style="text-align:center;padding:3rem;"><div class="loading-spinner"></div></div>';
+        try {
+            const { data: allMaterials, error } = await supabaseClient.from('materials').select('*').order('created_at', { ascending: false });
+            if (error) throw error;
+            const materials = allMaterials || [];
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">All Materials (${materials.length})</h2>
+                        <button class="btn btn-gold" onclick="showMaterialForm()">+ Add Material</button>
+                    </div>
+                    <div style="margin-bottom:1rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+                        <input type="text" class="form-input" placeholder="Search title, subject, class..." style="flex:1;min-width:200px;" oninput="filterTable('materialsTable', this.value)">
+                    </div>
+                    <div class="table-container">
+                        <table id="materialsTable">
+                            <thead><tr><th>Title</th><th>Class</th><th>Stream</th><th>Subject</th><th>Chapter</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead>
+                            <tbody>
+                                ${materials.length ? materials.map(m => `
+                                    <tr>
+                                        <td>${esc(m.title)}</td>
+                                        <td>${esc(m.class || '—')}</td>
+                                        <td>${esc(m.stream || '—')}</td>
+                                        <td>${esc(m.subject || '—')}</td>
+                                        <td>${esc(m.chapter || '—')}</td>
+                                        <td><span class="badge">${esc(m.type || 'Notes')}</span></td>
+                                        <td><span class="badge ${m.published ? 'badge-published' : 'badge-draft'}">${m.published ? 'Published' : 'Draft'}</span></td>
+                                        <td>
+                                            <button class="btn btn-primary btn-sm" onclick="showMaterialForm('${m.id}')">Edit</button>
+                                            <button class="btn btn-danger btn-sm" onclick="deleteMaterial('${m.id}')">Delete</button>
+                                        </td>
+                                    </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;">No materials yet</td></tr>'}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>`;
+        } catch (e) { container.innerHTML = `<p style="color:var(--red-500);">Error: ${esc(friendlyError(e))}</p>`; }
+    }
+
+    function showMaterialForm(materialId = null) {
+        const modal = document.createElement('div'); modal.className = 'modal-overlay';
+        modal.innerHTML = `<div class="modal" style="max-width:720px;"><button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button><h2 style="margin-bottom:1rem;">${materialId ? 'Edit' : 'Add'} Material</h2><div id="materialFormContent"><div style="text-align:center;padding:2rem;"><div class="loading-spinner"></div></div></div><div style="display:flex;gap:0.5rem;margin-top:1.5rem;"><button class="btn btn-primary" onclick="saveMaterial('${materialId || ''}')">Save</button><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button></div></div>`;
+        document.getElementById('modalContainer').appendChild(modal);
+        if (materialId) loadMaterialForEdit(materialId); else document.getElementById('materialFormContent').innerHTML = materialFormHTML();
+    }
+
+    async function loadMaterialForEdit(id) {
+        try {
+            const { data, error } = await supabaseClient.from('materials').select('*').eq('id', id).single();
+            if (error) throw error;
+            document.getElementById('materialFormContent').innerHTML = materialFormHTML(data);
+        } catch (e) { showToast('Error loading: ' + friendlyError(e), 'error'); }
+    }
+
+    function materialFormHTML(m = null) {
+        const types = ['Notes','PDF','DPP','Video','PYQ','MCQ','Test','Revision Sheet','Article','Audio','Other'];
+        const classOptions = Array.from({length: 12}, (_, i) => `Class ${i+1}`).map(c => `<option value="${c}" ${m?.class === c ? 'selected' : ''}>${c}</option>`).join('');
+        const streamOptions = ['Science','Commerce','Humanities / Arts'].map(st => `<option value="${st}" ${m?.stream === st ? 'selected' : ''}>${st}</option>`).join('');
+        return `
+            <div class="form-group"><label>Title *</label><input type="text" class="form-input" id="matTitle" value="${esc(m?.title)}" placeholder="e.g. General Study Guide"></div>
+            <div class="form-group"><label>Description</label><textarea class="form-input" id="matDescription" rows="3">${esc(m?.description)}</textarea></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                <div class="form-group"><label>Class (optional)</label><select class="form-input" id="matClass"><option value="">— None (Additional Material) —</option>${classOptions}</select></div>
+                <div class="form-group"><label>Stream (optional)</label><select class="form-input" id="matStream"><option value="">— None —</option>${streamOptions}</select></div>
+                <div class="form-group"><label>Subject</label><input type="text" class="form-input" id="matSubject" value="${esc(m?.subject)}" placeholder="e.g. Mathematics"></div>
+                <div class="form-group"><label>Chapter</label><input type="text" class="form-input" id="matChapter" value="${esc(m?.chapter)}" placeholder="e.g. Algebra"></div>
+            </div>
+            <div class="form-group"><label>Type *</label><select class="form-input" id="matType">${types.map(t => `<option value="${t}" ${m?.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+            ${adminImageField({label:'Thumbnail / Cover Image', inputId:'matThumbnail', value:m?.thumbnail_url, folder:'additional-materials/thumbnails', previewId:'matThumbnailPreview'})}
+            <div class="form-group"><label>YouTube / Video URL</label><input type="url" class="form-input" id="matYoutubeUrl" value="${esc(m?.youtube_url)}" placeholder="https://youtube.com/watch?v=..."></div>
+            <div class="form-group"><label>Resource / PDF / Article URL</label><input type="url" class="form-input" id="matResourceUrl" value="${esc(m?.resource_url)}" placeholder="https://..."></div>
+            <div class="form-group"><label>Direct Download URL</label><input type="url" class="form-input" id="matDownloadUrl" value="${esc(m?.download_url)}" placeholder="Direct file URL"></div>
+            <div class="form-group"><label style="display:flex;align-items:center;gap:0.5rem;"><input type="checkbox" id="matPublished" ${m?.published !== false ? 'checked' : ''}> Published</label></div>
+            <div style="background:var(--navy-50);border:1px solid var(--navy-100);border-radius:10px;padding:.75rem;color:var(--gray-500);font-size:.86rem;">
+                💡 Agar Class/Subject/Chapter khali chhoda to ye <strong>Additional Material</strong> ban jayega (jaise public site pe Additional Materials section me dikhta hai). Agar Class+Subject bhara to wo Class ke andar chapter-wise dikhega.
+            </div>`;
+    }
+
+    async function saveMaterial(id) {
+        const payload = {
+            title: document.getElementById('matTitle').value.trim(),
+            description: document.getElementById('matDescription').value.trim(),
+            class: document.getElementById('matClass').value || null,
+            stream: document.getElementById('matStream').value || null,
+            subject: document.getElementById('matSubject').value.trim() || null,
+            chapter: document.getElementById('matChapter').value.trim() || null,
+            type: document.getElementById('matType').value,
+            thumbnail_url: document.getElementById('matThumbnail').value.trim(),
+            youtube_url: document.getElementById('matYoutubeUrl').value.trim(),
+            download_url: document.getElementById('matDownloadUrl').value.trim() || null,
+            resource_url: document.getElementById('matResourceUrl').value.trim(),
+            published: document.getElementById('matPublished').checked
+        };
+        if (!payload.title || !payload.type) { showToast('Title & Type required', 'error'); return; }
+        try {
+            let result;
+            if (id) result = await supabaseClient.from('materials').update(payload).eq('id', id);
+            else result = await supabaseClient.from('materials').insert(payload).select();
+            if (result.error && /column .* does not exist|stream/i.test(result.error.message || '')) {
+                const fallback = { ...payload }; delete fallback.stream;
+                result = id ? await supabaseClient.from('materials').update(fallback).eq('id', id) : await supabaseClient.from('materials').insert(fallback).select();
+            }
+            if (result.error) throw result.error;
+            document.querySelector('.modal-overlay')?.remove();
+            showToast('Material saved!', 'success');
+            switchPage('materials');
+        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+
+    async function deleteMaterial(id) {
+        if (!confirm('Delete this material?')) return;
+        try { const { error } = await supabaseClient.from('materials').delete().eq('id', id); if (error) throw error; showToast('Deleted', 'success'); switchPage('materials'); }
+        catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+
+    function filterTable(tableId, query) {
+        const table = document.getElementById(tableId); if (!table) return;
+        const rows = table.getElementsByTagName('tr');
+        for (let i = 1; i < rows.length; i++) {
+            rows[i].style.display = rows[i].textContent.toLowerCase().includes(query.toLowerCase()) ? '' : 'none';
+        }
+    }
+
+    // ==================== HOME & FOOTER SETTINGS (UPDATED) ====================
+    async function renderSettings(container) {
+        container.innerHTML = '<div style="text-align:center;padding:3rem;"><div class="loading-spinner"></div></div>';
+        try {
+            const s = await getSettings();
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title">🏠 Home Hero & Content Texts</h2></div>
+                    <div class="form-group"><label>Hero Badge (upar ka chhota text)</label><input class="form-input" id="setHeroBadge" value="${esc(s.hero_badge || '')}"></div>
+                    <div class="form-group"><label>Hero Title (line break ke liye \n use karein)</label><textarea class="form-input" id="setHeroTitle" rows="2">${esc(s.hero_title || '')}</textarea></div>
+                    <div class="form-group"><label>Hero Subtitle</label><textarea class="form-input" id="setHeroSubtitle" rows="2">${esc(s.hero_subtitle || '')}</textarea></div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                        <div class="form-group"><label>Button 1 Text</label><input class="form-input" id="setBtn1" value="${esc(s.hero_button_1 || '')}"></div>
+                        <div class="form-group"><label>Button 2 Text</label><input class="form-input" id="setBtn2" value="${esc(s.hero_button_2 || '')}"></div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                        <div class="form-group"><label>Feature 1</label><input class="form-input" id="setFeat1" value="${esc(s.hero_feature_1 || '')}"></div>
+                        <div class="form-group"><label>Feature 2</label><input class="form-input" id="setFeat2" value="${esc(s.hero_feature_2 || '')}"></div>
+                        <div class="form-group"><label>Feature 3</label><input class="form-input" id="setFeat3" value="${esc(s.hero_feature_3 || '')}"></div>
+                        <div class="form-group"><label>Feature 4</label><input class="form-input" id="setFeat4" value="${esc(s.hero_feature_4 || '')}"></div>
+                    </div>
+                    <hr style="margin:1.5rem 0;border:none;border-top:1px solid var(--navy-100);">
+                    <h3>Stats Section</h3>
+                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:0.75rem;">
+                        <div class="form-group"><label>Stat 1 Number</label><input class="form-input" id="setStat1Num" value="${esc(s.stat_1_num || '')}"></div>
+                        <div class="form-group"><label>Stat 1 Label</label><input class="form-input" id="setStat1Label" value="${esc(s.stat_1_label || '')}"></div>
+                        <div class="form-group"><label>Stat 2 Number</label><input class="form-input" id="setStat2Num" value="${esc(s.stat_2_num || '')}"></div>
+                        <div class="form-group"><label>Stat 2 Label</label><input class="form-input" id="setStat2Label" value="${esc(s.stat_2_label || '')}"></div>
+                        <div class="form-group"><label>Stat 3 Number</label><input class="form-input" id="setStat3Num" value="${esc(s.stat_3_num || '')}"></div>
+                        <div class="form-group"><label>Stat 3 Label</label><input class="form-input" id="setStat3Label" value="${esc(s.stat_3_label || '')}"></div>
+                        <div class="form-group"><label>Stat 4 Number</label><input class="form-input" id="setStat4Num" value="${esc(s.stat_4_num || '')}"></div>
+                        <div class="form-group"><label>Stat 4 Label</label><input class="form-input" id="setStat4Label" value="${esc(s.stat_4_label || '')}"></div>
+                    </div>
+                    <hr style="margin:1.5rem 0;border:none;border-top:1px solid var(--navy-100);">
+                    <h3>Section Titles</h3>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                        <div class="form-group"><label>Explore Title</label><input class="form-input" id="setExploreTitle" value="${esc(s.explore_title || '')}"></div>
+                        <div class="form-group"><label>Explore Subtitle</label><input class="form-input" id="setExploreSubtitle" value="${esc(s.explore_subtitle || '')}"></div>
+                        <div class="form-group"><label>Materials Title</label><input class="form-input" id="setMaterialsTitle" value="${esc(s.materials_title || '')}"></div>
+                        <div class="form-group"><label>Materials Subtitle</label><input class="form-input" id="setMaterialsSubtitle" value="${esc(s.materials_subtitle || '')}"></div>
+                        <div class="form-group"><label>Roadmaps Title</label><input class="form-input" id="setRoadmapsTitle" value="${esc(s.roadmaps_title || '')}"></div>
+                        <div class="form-group"><label>Roadmaps Subtitle</label><input class="form-input" id="setRoadmapsSubtitle" value="${esc(s.roadmaps_subtitle || '')}"></div>
+                        <div class="form-group"><label>News Title</label><input class="form-input" id="setNewsTitle" value="${esc(s.news_title || '')}"></div>
+                        <div class="form-group"><label>News Subtitle</label><input class="form-input" id="setNewsSubtitle" value="${esc(s.news_subtitle || '')}"></div>
+                    </div>
+                    <hr style="margin:1.5rem 0;border:none;border-top:1px solid var(--navy-100);">
+                    <h3>CTA & Footer</h3>
+                    <div class="form-group"><label>CTA Title</label><input class="form-input" id="setCtaTitle" value="${esc(s.cta_title || '')}"></div>
+                    <div class="form-group"><label>CTA Subtitle</label><input class="form-input" id="setCtaSubtitle" value="${esc(s.cta_subtitle || '')}"></div>
+                    <div class="form-group"><label>CTA Button</label><input class="form-input" id="setCtaButton" value="${esc(s.cta_button || '')}"></div>
+                    <div class="form-group"><label>Announcement Banner (optional)</label><input class="form-input" id="setAnnouncement" value="${esc(s.announcement || '')}" placeholder="Website ke top par dikhne wala banner"></div>
+                    <div class="form-group"><label>Footer Text</label><input class="form-input" id="setFooterText" value="${esc(s.footer_text || '')}"></div>
+                    <button class="btn btn-gold" onclick="saveHomeSettings()">💾 Save All Settings</button>
+                </div>`;
+        } catch (e) { container.innerHTML = `<p style="color:var(--red-500);">Error: ${esc(friendlyError(e))}</p>`; }
+    }
+
+    async function saveHomeSettings() {
+        try {
+            await saveSettings({
+                hero_badge: document.getElementById('setHeroBadge').value.trim(),
+                hero_title: document.getElementById('setHeroTitle').value.trim(),
+                hero_subtitle: document.getElementById('setHeroSubtitle').value.trim(),
+                hero_button_1: document.getElementById('setBtn1').value.trim(),
+                hero_button_2: document.getElementById('setBtn2').value.trim(),
+                hero_feature_1: document.getElementById('setFeat1').value.trim(),
+                hero_feature_2: document.getElementById('setFeat2').value.trim(),
+                hero_feature_3: document.getElementById('setFeat3').value.trim(),
+                hero_feature_4: document.getElementById('setFeat4').value.trim(),
+                stat_1_num: document.getElementById('setStat1Num').value.trim(),
+                stat_1_label: document.getElementById('setStat1Label').value.trim(),
+                stat_2_num: document.getElementById('setStat2Num').value.trim(),
+                stat_2_label: document.getElementById('setStat2Label').value.trim(),
+                stat_3_num: document.getElementById('setStat3Num').value.trim(),
+                stat_3_label: document.getElementById('setStat3Label').value.trim(),
+                stat_4_num: document.getElementById('setStat4Num').value.trim(),
+                stat_4_label: document.getElementById('setStat4Label').value.trim(),
+                explore_title: document.getElementById('setExploreTitle').value.trim(),
+                explore_subtitle: document.getElementById('setExploreSubtitle').value.trim(),
+                materials_title: document.getElementById('setMaterialsTitle').value.trim(),
+                materials_subtitle: document.getElementById('setMaterialsSubtitle').value.trim(),
+                roadmaps_title: document.getElementById('setRoadmapsTitle').value.trim(),
+                roadmaps_subtitle: document.getElementById('setRoadmapsSubtitle').value.trim(),
+                news_title: document.getElementById('setNewsTitle').value.trim(),
+                news_subtitle: document.getElementById('setNewsSubtitle').value.trim(),
+                cta_title: document.getElementById('setCtaTitle').value.trim(),
+                cta_subtitle: document.getElementById('setCtaSubtitle').value.trim(),
+                cta_button: document.getElementById('setCtaButton').value.trim(),
+                announcement: document.getElementById('setAnnouncement').value.trim(),
+                footer_text: document.getElementById('setFooterText').value.trim()
+            });
+            showToast('All settings saved! Public website updated.', 'success');
+        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+
+    // ==================== STUDENTS ====================
+    async function renderStudents(container) {
+        container.innerHTML = '<div style="text-align:center;padding:3rem;"><div class="loading-spinner"></div></div>';
+        try {
+            const { data, error } = await supabaseClient.from('profile').select('*').order('created_at', { ascending: false });
+            if (error) throw error;
+            const students = data || [];
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title">Registered Students (${students.length})</h2></div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>Name</th><th>Email</th><th>Mobile</th><th>Class</th><th>Stream/Exam</th><th>School</th><th>Role</th></tr></thead>
+                            <tbody>
+                                ${students.length ? students.map(s => `
+                                    <tr>
+                                        <td>${esc(s.full_name || '—')}</td>
+                                        <td>${esc(s.email || '—')}</td>
+                                        <td>${esc(s.mobile || '—')}</td>
+                                        <td>${esc(s.class_name || '—')}</td>
+                                        <td>${esc(s.stream_or_exam || '—')}</td>
+                                        <td>${esc(s.school || '—')}</td>
+                                        <td><span class="badge ${s.role === 'admin' ? 'badge-admin' : 'badge-published'}">${esc(s.role || 'student')}</span></td>
+                                    </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;">No students yet</td></tr>'}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>`;
+        } catch (e) { container.innerHTML = `<p style="color:var(--red-500);">Error: ${esc(friendlyError(e))}</p>`; }
+    }
+
+    // ==================== IMAGE UPLOAD HELPERS ====================
+    function mediaSafeName(name) { return String(name || 'file').replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, ''); }
+
+    async function uploadSiteMedia(file, folder = 'general') {
+        if (!file) throw new Error('No file selected.');
+        if (!supabaseClient) throw new Error('Supabase client is not ready.');
+        const safeName = mediaSafeName(file.name || 'file');
+        const uuid = (crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        const path = `${folder}/${Date.now()}-${uuid}-${safeName}`;
+        const { error } = await supabaseClient.storage.from(SITE_MEDIA_BUCKET).upload(path, file, { cacheControl: '3600', upsert: false });
+        if (error) throw error;
+        const { data } = supabaseClient.storage.from(SITE_MEDIA_BUCKET).getPublicUrl(path);
+        if (!data?.publicUrl) throw new Error('Could not create public file URL.');
+        return data.publicUrl;
+    }
+
+    window.handleAdminImageUpload = async function(input, targetInputId, folder, previewId = null) {
+        const file = input?.files?.[0]; if (!file) return;
+        if (!file.type || !file.type.startsWith('image/')) { showToast('Please select an image file.', 'error'); input.value = ''; return; }
+        if (file.size > 10 * 1024 * 1024) { showToast('Image is too large. Max 10 MB.', 'error'); input.value = ''; return; }
+        const target = document.getElementById(targetInputId);
+        if (!target) return;
+        try {
+            const url = await uploadSiteMedia(file, folder);
+            target.value = url;
+            if (previewId) {
+                const preview = document.getElementById(previewId);
+                if (preview) { preview.src = url; preview.style.display = 'block'; }
+            }
+            showToast('Image uploaded ✓', 'success');
+        } catch (e) { showToast('Upload failed: ' + friendlyError(e), 'error'); } finally { input.value = ''; }
+    };
+
+    window.previewAdminImageFromUrl = function(input, previewId) {
+        const preview = document.getElementById(previewId); if (!preview) return;
+        const value = String(input?.value || '').trim();
+        if (value) { preview.src = value; preview.style.display = 'block'; }
+        else { preview.removeAttribute('src'); preview.style.display = 'none'; }
+    };
+
+    function adminImageField({ label, inputId, value = '', folder, previewId }) {
+        return `
+            <div class="form-group">
+                <label>${label}</label>
+                <div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;">
+                    <input type="url" class="form-input" id="${inputId}" value="${esc(value)}" placeholder="Image URL" oninput="previewAdminImageFromUrl(this, '${previewId}')">
+                    <label class="btn btn-outline" style="cursor:pointer;white-space:nowrap;">📷 Upload
+                        <input type="file" accept="image/*" style="display:none;" onchange="handleAdminImageUpload(this, '${inputId}', '${folder}', '${previewId}')">
+                    </label>
+                </div>
+                <img id="${previewId}" src="${esc(value)}" alt="preview" style="${value ? '' : 'display:none;'}margin-top:.75rem;max-width:260px;max-height:180px;object-fit:cover;border-radius:12px;border:1px solid var(--navy-100);" onerror="this.style.display='none'">
+            </div>`;
+    }
+
+    // ==================== ABOUT PADHAKU (Original) ====================
+    function aboutDefaults(settings) {
+        const about = {
+            owner_name: '', owner_role: 'Founder / Creator, PADHAKU', owner_bio: '', owner_photo_url: '', owner_voice_url: '',
+            owner2_name: 'Divyansh Mishra', owner2_role: 'Co-Founder / Creator, PADHAKU', owner2_bio: '', owner2_photo_url: '', owner2_voice_url: '',
+            owner2_email: '', owner2_phone: '', owner2_instagram_url: '', owner2_youtube_url: '',
+            gallery: [], team: [], contact_email: '', contact_phone: '', instagram_url: '', youtube_channel_url: '', website_note: '',
+            ...(settings.about_padhaku || {})
+        };
+        about.gallery = Array.isArray(about.gallery) ? about.gallery : [];
+        about.team = Array.isArray(about.team) ? about.team : [];
+        return about;
+    }
+
+    function normalizeTeamMember(member = {}, index = 0) {
+        return {
+            id: member.id || `${Date.now()}-${index}-${Math.random().toString(36).slice(2)}`,
+            name: member.name || '', role: member.role || '', bio: member.bio || '',
+            photo_url: member.photo_url || '', voice_url: member.voice_url || '',
+            email: member.email || '', phone: member.phone || '',
+            instagram_url: member.instagram_url || '', linkedin_url: member.linkedin_url || '', youtube_url: member.youtube_url || '',
+            visible: member.visible !== false, order: Number(member.order) || index
+        };
+    }
+
+    async function saveAboutState(about) {
+        await saveSettings({ about_padhaku: { ...about, team: (about.team || []).map((m, i) => normalizeTeamMember(m, i)) } });
+    }
+
+    async function renderAboutPadhaku(container) {
+        if (!isOwner()) { container.innerHTML = '<div class="card"><p style="color:var(--red-500);">Owner-only section.</p></div>'; return; }
+        container.innerHTML = '<div class="card"><p>Loading About Padhaku...</p></div>';
+        try {
+            const settings = await getSettings(); const about = aboutDefaults(settings);
+            about.team = about.team.map((m, i) => normalizeTeamMember(m, i)).sort((a, b) => a.order - b.order);
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-header"><div><h2 class="card-title">About Padhaku</h2><p style="color:var(--gray-500);margin-top:.35rem;">Padhaku, founder/creator aur complete team ki public information yahin manage karo.</p></div></div>
+                    <h3>Founder / Creator</h3>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                        <div class="form-group"><label>Name</label><input class="form-input" id="aboutOwnerName" value="${esc(about.owner_name)}"></div>
+                        <div class="form-group"><label>Role / Designation</label><input class="form-input" id="aboutOwnerRole" value="${esc(about.owner_role)}"></div>
+                    </div>
+                    <div class="form-group"><label>About You / About Padhaku</label><textarea class="form-input" id="aboutOwnerBio" rows="5">${esc(about.owner_bio)}</textarea></div>
+                    <div class="form-group"><label>Founder Photo</label>
+                        <div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;">
+                            <input type="url" class="form-input" id="aboutOwnerPhoto" value="${esc(about.owner_photo_url)}" placeholder="Image URL">
+                            <label class="btn btn-outline" style="cursor:pointer;">📷 Upload<input type="file" accept="image/*" style="display:none;" onchange="handleAdminImageUpload(this, 'aboutOwnerPhoto', 'about/owner', 'aboutOwnerPhotoPreview')"></label>
+                        </div>
+                        <img id="aboutOwnerPhotoPreview" src="${esc(about.owner_photo_url)}" style="${about.owner_photo_url ? '' : 'display:none;'}margin-top:.75rem;width:140px;height:140px;object-fit:cover;border-radius:16px;">
+                    </div>
+                    <hr style="margin:2rem 0 1.5rem;border:none;border-top:1px solid var(--navy-100);">
+                    <h3>Divyansh Mishra — Head / Co-Creator</h3>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                        <div class="form-group"><label>Name</label><input class="form-input" id="aboutOwner2Name" value="${esc(about.owner2_name)}"></div>
+                        <div class="form-group"><label>Role / Designation</label><input class="form-input" id="aboutOwner2Role" value="${esc(about.owner2_role)}"></div>
+                    </div>
+                    <div class="form-group"><label>About Divyansh</label><textarea class="form-input" id="aboutOwner2Bio" rows="5">${esc(about.owner2_bio)}</textarea></div>
+                    <div class="form-group"><label>Divyansh Photo</label>
+                        <div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;">
+                            <input type="url" class="form-input" id="aboutOwner2Photo" value="${esc(about.owner2_photo_url)}" placeholder="Image URL">
+                            <label class="btn btn-outline" style="cursor:pointer;">📷 Upload<input type="file" accept="image/*" style="display:none;" onchange="handleAdminImageUpload(this, 'aboutOwner2Photo', 'about/divyansh/photo', 'aboutOwner2PhotoPreview')"></label>
+                        </div>
+                        <img id="aboutOwner2PhotoPreview" src="${esc(about.owner2_photo_url)}" style="${about.owner2_photo_url ? '' : 'display:none;'}margin-top:.75rem;width:140px;height:140px;object-fit:cover;border-radius:16px;">
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                        <div class="form-group"><label>Email</label><input class="form-input" id="aboutOwner2Email" value="${esc(about.owner2_email)}"></div>
+                        <div class="form-group"><label>Phone</label><input class="form-input" id="aboutOwner2Phone" value="${esc(about.owner2_phone)}"></div>
+                        <div class="form-group"><label>Instagram</label><input class="form-input" id="aboutOwner2Instagram" value="${esc(about.owner2_instagram_url)}"></div>
+                        <div class="form-group"><label>YouTube</label><input class="form-input" id="aboutOwner2Youtube" value="${esc(about.owner2_youtube_url)}"></div>
+                    </div>
+                    <hr style="margin:2rem 0;border:none;border-top:1px solid var(--navy-100);">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+                        <div><h3>Team Members</h3><p style="color:var(--gray-500);margin:0;">Team members yahan se manage karo.</p></div>
+                        <button class="btn btn-gold" onclick="openTeamMemberDirect(null)">+ Add Team Member</button>
+                    </div>
+                    <div style="display:grid;gap:1rem;margin-top:1rem;">
+                        ${about.team.length ? about.team.map((member, index) => `
+                            <div style="border:1px solid var(--navy-100);border-radius:14px;padding:1rem;background:var(--gray-50);">
+                                <div style="display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+                                    <div style="display:flex;gap:.85rem;align-items:center;min-width:240px;">
+                                        ${member.photo_url ? `<img src="${esc(member.photo_url)}" style="width:70px;height:70px;border-radius:50%;object-fit:cover;">` : `<div style="width:70px;height:70px;border-radius:50%;background:var(--navy-100);display:flex;align-items:center;justify-content:center;font-size:1.8rem;">👤</div>`}
+                                        <div><div style="font-size:1.05rem;font-weight:700;">${esc(member.name || 'Unnamed')}</div><div style="color:var(--gray-500);font-size:.85rem;">${esc(member.role || 'Team Member')}</div><span class="badge">${member.visible ? 'Visible' : 'Hidden'}</span></div>
+                                    </div>
+                                    <div style="display:flex;gap:.45rem;flex-wrap:wrap;">
+                                        <button class="btn btn-primary btn-sm" onclick="openTeamMemberDirect(${index})">Edit</button>
+                                        <button class="btn btn-outline btn-sm" onclick="toggleTeamMemberDirect(${index})">${member.visible ? 'Hide' : 'Show'}</button>
+                                        <button class="btn btn-danger btn-sm" onclick="deleteTeamMemberDirect(${index})">Delete</button>
+                                    </div>
+                                </div>
+                            </div>`).join('') : '<div style="padding:1rem;background:var(--gray-50);border-radius:10px;color:var(--gray-500);">No team members yet.</div>'}
+                    </div>
+                    <hr style="margin:2rem 0;border:none;border-top:1px solid var(--navy-100);">
+                    <h3>Contact / Social</h3>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                        <div class="form-group"><label>Email</label><input class="form-input" id="aboutEmail" value="${esc(about.contact_email)}"></div>
+                        <div class="form-group"><label>Phone</label><input class="form-input" id="aboutPhone" value="${esc(about.contact_phone)}"></div>
+                        <div class="form-group"><label>Instagram</label><input class="form-input" id="aboutInstagram" value="${esc(about.instagram_url)}"></div>
+                        <div class="form-group"><label>YouTube Channel</label><input class="form-input" id="aboutYoutube" value="${esc(about.youtube_channel_url)}"></div>
+                    </div>
+                    <div class="form-group"><label>Extra Note</label><input class="form-input" id="aboutWebsiteNote" value="${esc(about.website_note)}"></div>
+                    <button class="btn btn-gold" style="margin-top:1.5rem;" onclick="saveAboutPadhaku()">💾 Save About Padhaku</button>
+                </div>`;
+        } catch (e) { container.innerHTML = `<div class="card"><p style="color:var(--red-500);">Error: ${esc(friendlyError(e))}</p></div>`; }
+    }
+
+    window.saveAboutPadhaku = async function() {
+        try {
+            const settings = await getSettings(); const about = aboutDefaults(settings);
+            about.owner_name = document.getElementById('aboutOwnerName').value.trim();
+            about.owner_role = document.getElementById('aboutOwnerRole').value.trim();
+            about.owner_bio = document.getElementById('aboutOwnerBio').value.trim();
+            about.owner_photo_url = document.getElementById('aboutOwnerPhoto').value.trim();
+            about.owner2_name = document.getElementById('aboutOwner2Name').value.trim();
+            about.owner2_role = document.getElementById('aboutOwner2Role').value.trim();
+            about.owner2_bio = document.getElementById('aboutOwner2Bio').value.trim();
+            about.owner2_photo_url = document.getElementById('aboutOwner2Photo').value.trim();
+            about.owner2_email = document.getElementById('aboutOwner2Email').value.trim();
+            about.owner2_phone = document.getElementById('aboutOwner2Phone').value.trim();
+            about.owner2_instagram_url = document.getElementById('aboutOwner2Instagram').value.trim();
+            about.owner2_youtube_url = document.getElementById('aboutOwner2Youtube').value.trim();
+            about.contact_email = document.getElementById('aboutEmail').value.trim();
+            about.contact_phone = document.getElementById('aboutPhone').value.trim();
+            about.instagram_url = document.getElementById('aboutInstagram').value.trim();
+            about.youtube_channel_url = document.getElementById('aboutYoutube').value.trim();
+            about.website_note = document.getElementById('aboutWebsiteNote').value.trim();
+            await saveAboutState(about); showToast('About Padhaku saved!', 'success');
+            await renderAboutPadhaku(document.getElementById('pageContent'));
+        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    };
+
+    function teamEditorHTML(member, index) {
+        return `<div class="modal-overlay"><div class="modal" style="max-width:700px;"><button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button><h2>${index === null ? 'Add' : 'Edit'} Team Member</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem;"><div class="form-group"><label>Name *</label><input class="form-input" id="teamName" value="${esc(member.name)}"></div><div class="form-group"><label>Role *</label><input class="form-input" id="teamRole" value="${esc(member.role)}"></div></div><div class="form-group"><label>Bio</label><textarea class="form-input" id="teamBio" rows="4">${esc(member.bio)}</textarea></div><div class="form-group"><label>Photo URL</label><input class="form-input" id="teamPhotoUrl" value="${esc(member.photo_url)}"></div><div class="form-group"><label>Email</label><input class="form-input" id="teamEmail" value="${esc(member.email)}"></div><div class="form-group"><label>Phone</label><input class="form-input" id="teamPhone" value="${esc(member.phone)}"></div><div class="form-group"><label style="display:flex;align-items:center;gap:.5rem;"><input type="checkbox" id="teamVisible" ${member.visible ? 'checked' : ''}> Show on website</label></div><div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem;"><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button><button class="btn btn-gold" onclick="saveTeamMemberDirect(${index === null ? 'null' : index})">Save</button></div></div></div>`;
+    }
+
+    window.openTeamMemberDirect = async function(index) {
+        try {
+            const settings = await getSettings(); const about = aboutDefaults(settings);
+            about.team = about.team.map((m, i) => normalizeTeamMember(m, i));
+            const member = index === null ? normalizeTeamMember({order: about.team.length}, about.team.length) : about.team[index];
+            const holder = document.createElement('div'); holder.innerHTML = teamEditorHTML(member, index);
+            document.getElementById('modalContainer').appendChild(holder.firstElementChild);
+        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    };
+
+    window.saveTeamMemberDirect = async function(index) {
+        const name = document.getElementById('teamName').value.trim();
+        const role = document.getElementById('teamRole').value.trim();
+        if (!name || !role) { showToast('Name and Role required', 'error'); return; }
+        try {
+            const settings = await getSettings(); const about = aboutDefaults(settings);
+            about.team = about.team.map((m, i) => normalizeTeamMember(m, i));
+            const old = index === null ? {} : (about.team[index] || {});
+            const member = normalizeTeamMember({
+                ...old, name, role,
+                bio: document.getElementById('teamBio').value.trim(),
+                photo_url: document.getElementById('teamPhotoUrl').value.trim(),
+                email: document.getElementById('teamEmail').value.trim(),
+                phone: document.getElementById('teamPhone').value.trim(),
+                visible: document.getElementById('teamVisible').checked
+            }, index === null ? about.team.length : index);
+            if (index === null) about.team.push(member); else about.team[index] = member;
+            await saveAboutState(about);
+            document.querySelector('#modalContainer .modal-overlay')?.remove();
+            showToast('Team member saved!', 'success');
+            await renderAboutPadhaku(document.getElementById('pageContent'));
+        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    };
+
+    window.toggleTeamMemberDirect = async function(index) {
+        try {
+            const settings = await getSettings(); const about = aboutDefaults(settings);
+            about.team = about.team.map((m, i) => normalizeTeamMember(m, i));
+            if (!about.team[index]) return;
+            about.team[index].visible = !about.team[index].visible;
+            await saveAboutState(about);
+            showToast('Visibility updated', 'success');
+            await renderAboutPadhaku(document.getElementById('pageContent'));
+        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    };
+
+    window.deleteTeamMemberDirect = async function(index) {
+        if (!confirm('Delete this team member?')) return;
+        try {
+            const settings = await getSettings(); const about = aboutDefaults(settings);
+            about.team = about.team.map((m, i) => normalizeTeamMember(m, i));
+            about.team.splice(index, 1);
+            await saveAboutState(about); showToast('Team member deleted', 'success');
+            await renderAboutPadhaku(document.getElementById('pageContent'));
+        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    };
+
+    // ==================== SUBJECTS & CHAPTERS ====================
+    const subjectManager = { structure: null, materials: [], classIndex: 0, streamIndex: null, subjectIndex: null };
+
+    function subjectObject(value) { return typeof value === 'string' ? { name: value, chapters: [] } : { name: value?.name || 'Untitled', chapters: Array.isArray(value?.chapters) ? [...value.chapters] : [] }; }
+    function streamObject(value) { return { name: value?.name || 'Custom Stream', subjects: Array.isArray(value?.subjects) ? value.subjects.map(subjectObject) : [] }; }
+
+    function normalizeAcademicStructure(structure) {
+        const working = JSON.parse(JSON.stringify(structure || defaultStructure));
+        working.classes = Array.isArray(working.classes) ? working.classes : [];
+        while (working.classes.length < 12) { const i = working.classes.length; working.classes.push({ id: i + 1, name: `Class ${i + 1}`, subjects: [] }); }
+        working.classes.forEach((c, index) => {
+            c.id = c.id ?? index + 1; c.name = c.name || `Class ${index + 1}`;
+            c.subjects = Array.isArray(c.subjects) ? c.subjects.map(subjectObject) : [];
+            const n = Number(String(c.name).match(/\d+/)?.[0] || c.id);
+            if (n === 11 || n === 12) {
+                if (!Array.isArray(c.streams) || !c.streams.length) {
+                    const globalStreams = Array.isArray(working.streams) ? working.streams : [];
+                    c.streams = globalStreams.map(stream => ({ name: stream.name, subjects: (stream.subjects || []).map(x => typeof x === 'string' ? { name: x, chapters: [] } : subjectObject(x)) }));
+                } else c.streams = c.streams.map(streamObject);
+            }
+        });
+        if (!Array.isArray(working.streams)) working.streams = [];
+        return working;
+    }
+    function classNumber(classData) { return Number(String(classData?.name || '').match(/\d+/)?.[0] || classData?.id || 0); }
+    function isSeniorClass(classData) { const n = classNumber(classData); return n === 11 || n === 12; }
+    function getCurrentStreams(classData) { if (!isSeniorClass(classData)) return []; classData.streams = Array.isArray(classData.streams) ? classData.streams.map(streamObject) : []; return classData.streams; }
+    function subjectResources(className, subjectName, chapter = null, streamName = null) {
+        return (subjectManager.materials || []).filter(m => String(m.class || '').trim() === String(className || '').trim() && String(m.subject || '').trim() === String(subjectName || '').trim() && (streamName === null || String(m.stream || '').trim() === String(streamName || '').trim()) && (chapter === null || String(m.chapter || '').trim() === String(chapter || '').trim()));
+    }
+    function allChaptersFor(className, subject, streamName = null) {
+        const set = new Set((subject.chapters || []).filter(Boolean).map(v => typeof v === 'string' ? v.trim() : String(v?.name || '').trim()).filter(Boolean));
+        subjectResources(className, subject.name, null, streamName).forEach(resource => { if (resource.chapter) set.add(String(resource.chapter).trim()); });
+        return [...set];
+    }
+
+    async function loadSubjectManager() {
+        const structure = await getStructure();
+        const normalized = normalizeAcademicStructure(structure);
+        const { data, error } = await supabaseClient.from('materials').select('*').order('created_at', { ascending: false });
+        if (error) throw error;
+        subjectManager.structure = normalized; subjectManager.materials = data || [];
+        if (subjectManager.classIndex >= normalized.classes.length) { subjectManager.classIndex = 0; subjectManager.streamIndex = null; subjectManager.subjectIndex = null; }
+        if (JSON.stringify(structure) !== JSON.stringify(normalized)) await saveStructure(normalized);
+    }
+
+    function renderClassTabsHTML() {
+        const classes = subjectManager.structure?.classes || [];
+        return `<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;">${classes.map((c, i) => `<button class="btn ${i === subjectManager.classIndex ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="subjectSelectClass(${i})">${esc(c.name)}</button>`).join('')}</div>`;
+    }
+
+    function renderChaptersViewHTML({ className, subject, chapters, streamName = '', isStream = false }) {
+        const si = subjectManager.subjectIndex, stIdx = subjectManager.streamIndex;
+        const addChapterFn = isStream ? `subjectAddStreamChapter(${stIdx}, ${si})` : `subjectAddChapter(${si})`;
+        return `
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <button class="btn btn-outline btn-sm" onclick="subjectBackToSubjects()">← Back to Subjects</button>
+                        <h2 class="card-title" style="margin-top:.75rem;">${esc(className)}${streamName ? ' → ' + esc(streamName) : ''} → ${esc(subject.name)}</h2>
+                    </div>
+                    <button class="btn btn-gold" onclick="${addChapterFn}">+ Add Chapter</button>
+                </div>
+                ${chapters.length ? chapters.map(ch => {
+                    const chapterResources = subjectResources(className, subject.name, ch, streamName);
+                    const renameFn = isStream ? `subjectRenameStreamChapter(${stIdx}, ${si}, decodeURIComponent('${encodeURIComponent(ch)}'))` : `subjectRenameChapter(${si}, decodeURIComponent('${encodeURIComponent(ch)}'))`;
+                    const deleteFn = isStream ? `subjectDeleteStreamChapter(${stIdx}, ${si}, decodeURIComponent('${encodeURIComponent(ch)}'))` : `subjectDeleteChapter(${si}, decodeURIComponent('${encodeURIComponent(ch)}'))`;
+                    const addResFn = isStream ? `subjectAddStreamResource(${stIdx}, ${si}, decodeURIComponent('${encodeURIComponent(ch)}'))` : `subjectAddResource(${si}, decodeURIComponent('${encodeURIComponent(ch)}'))`;
+                    return `
+                        <div style="border:1px solid var(--navy-100);border-radius:12px;padding:14px;margin-bottom:12px;">
+                            <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;">
+                                <div><strong style="font-size:1.02rem;">📖 ${esc(ch)}</strong><span class="badge" style="margin-left:.5rem;">${chapterResources.length} Resources</span></div>
+                                <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
+                                    <button class="btn btn-outline btn-sm" onclick="${renameFn}">Edit Chapter</button>
+                                    <button class="btn btn-danger btn-sm" onclick="${deleteFn}">Delete Chapter</button>
+                                    <button class="btn btn-gold btn-sm" onclick="${addResFn}">+ Add Resource</button>
+                                </div>
+                            </div>
+                            ${chapterResources.length ? `<div style="margin-top:.75rem;display:grid;gap:.45rem;">${chapterResources.map(r => `<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.55rem .75rem;background:var(--navy-50);border-radius:8px;flex-wrap:wrap;"><span><strong>${esc(r.title)}</strong> <span class="badge">${esc(r.type || 'Resource')}</span></span><span style="display:flex;gap:.35rem;"><button class="btn btn-outline btn-sm" onclick="subjectEditResource('${r.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="subjectDeleteResource('${r.id}')">Delete</button></span></div>`).join('')}</div>` : '<div style="margin-top:.6rem;color:var(--gray-500);font-size:.86rem;">No resources in this chapter yet.</div>'}
+                        </div>`;
+                }).join('') : '<div style="padding:2rem;text-align:center;color:var(--gray-500);">Is subject me abhi koi chapter nahi hai.</div>'}
+            </div>`;
+    }
+
+    function renderStreamWiseClassEditor(container, currentClass) {
+        const streams = getCurrentStreams(currentClass);
+        if (subjectManager.streamIndex === null || !streams[subjectManager.streamIndex]) {
+            subjectManager.streamIndex = null; subjectManager.subjectIndex = null;
+            container.innerHTML = `<div class="card"><div class="card-header"><div><h2 class="card-title">${esc(currentClass.name)} — Select Stream</h2></div><button class="btn btn-gold" onclick="subjectAddStream()">+ Add Stream</button></div>${renderClassTabsHTML()}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;">${streams.map((stream, i) => `<div class="card" style="border:1px solid var(--navy-100);cursor:pointer;margin:0;" onclick="subjectOpenStream(${i})"><div style="font-size:1.8rem;">🎓</div><h3 style="margin:.4rem 0;">${esc(stream.name)}</h3><p style="color:var(--gray-500);">${stream.subjects.length} Subjects</p><span style="color:var(--gold-600);font-weight:700;">View Subjects →</span></div>`).join('')}</div></div>`;
+            return;
+        }
+        const streamIndex = Number(subjectManager.streamIndex), stream = streams[streamIndex];
+        if (subjectManager.subjectIndex !== null && stream.subjects[subjectManager.subjectIndex]) {
+            const sub = subjectObject(stream.subjects[subjectManager.subjectIndex]);
+            const chapters = allChaptersFor(currentClass.name, sub, stream.name);
+            container.innerHTML = renderChaptersViewHTML({ className: currentClass.name, subject: sub, chapters, streamName: stream.name, isStream: true });
+            return;
+        }
+        subjectManager.subjectIndex = null;
+        container.innerHTML = `<div class="card"><div class="card-header"><div><button class="btn btn-outline btn-sm" onclick="subjectBackToStreams()">← Back to Streams</button><h2 class="card-title" style="margin-top:.75rem;">${esc(currentClass.name)} → ${esc(stream.name)} (Subjects)</h2></div><button class="btn btn-gold" onclick="subjectAddStreamSubject(${streamIndex})">+ Add Subject</button></div>${stream.subjects.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;">${stream.subjects.map((raw, si) => { const sub = subjectObject(raw); const chapters = allChaptersFor(currentClass.name, sub, stream.name); const resCount = subjectResources(currentClass.name, sub.name, null, stream.name).length; return `<div class="card" style="border:1px solid var(--navy-100);cursor:pointer;margin:0;" onclick="subjectOpenSubject(${si})"><div style="font-size:1.6rem;">📚</div><h3 style="margin:.4rem 0;">${esc(sub.name)}</h3><p style="color:var(--gray-500);font-size:.86rem;">${chapters.length} Chapters • ${resCount} Resources</p><div style="color:var(--gold-600);font-weight:700;margin-bottom:.6rem;">Open Chapters →</div><div style="display:flex;gap:.4rem;border-top:1px solid var(--gray-200);padding-top:.6rem;"><button class="btn btn-outline btn-sm" style="flex:1;" onclick="event.stopPropagation();subjectPromptRenameStreamSubject(${streamIndex}, ${si})">Rename</button><button class="btn btn-danger btn-sm" style="flex:1;" onclick="event.stopPropagation();subjectDeleteStreamSubject(${streamIndex}, ${si})">Delete</button></div></div>`; }).join('')}</div>` : '<div style="padding:2rem;text-align:center;color:var(--gray-500);">No subjects yet.</div>'}</div>`;
+    }
+
+    function subjectManagerRender() {
+        const container = document.getElementById('pageContent'); if (!container) return;
+        const classes = subjectManager.structure?.classes || [];
+        const currentClass = classes[subjectManager.classIndex]; if (!currentClass) return;
+        if (isSeniorClass(currentClass)) { renderStreamWiseClassEditor(container, currentClass); return; }
+        currentClass.subjects = Array.isArray(currentClass.subjects) ? currentClass.subjects : [];
+        if (subjectManager.subjectIndex !== null && currentClass.subjects[subjectManager.subjectIndex]) {
+            const subject = subjectObject(currentClass.subjects[subjectManager.subjectIndex]);
+            const chapters = allChaptersFor(currentClass.name, subject);
+            container.innerHTML = renderChaptersViewHTML({ className: currentClass.name, subject, chapters, streamName: '', isStream: false });
+            return;
+        }
+        subjectManager.subjectIndex = null;
+        container.innerHTML = `<div class="card"><div class="card-header"><div><h2 class="card-title">${esc(currentClass.name)} — Subjects</h2></div><button class="btn btn-gold" onclick="subjectAddSubject()">+ Add Subject</button></div>${renderClassTabsHTML()}${currentClass.subjects.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;">${currentClass.subjects.map((raw, si) => { const subject = subjectObject(raw); const chapters = allChaptersFor(currentClass.name, subject); const resCount = subjectResources(currentClass.name, subject.name, null, '').length; return `<div class="card" style="border:1px solid var(--navy-100);cursor:pointer;margin:0;" onclick="subjectOpenSubject(${si})"><div style="font-size:1.6rem;">📚</div><h3 style="margin:.4rem 0;">${esc(subject.name)}</h3><p style="color:var(--gray-500);font-size:.86rem;">${chapters.length} Chapters • ${resCount} Resources</p><div style="color:var(--gold-600);font-weight:700;margin-bottom:.6rem;">Open Chapters →</div><div style="display:flex;gap:.4rem;border-top:1px solid var(--gray-200);padding-top:.6rem;"><button class="btn btn-outline btn-sm" style="flex:1;" onclick="event.stopPropagation();subjectPromptRenameSubject(${si})">Rename</button><button class="btn btn-danger btn-sm" style="flex:1;" onclick="event.stopPropagation();subjectDeleteSubject(${si})">Delete</button></div></div>`; }).join('')}</div>` : '<div style="padding:2rem;text-align:center;color:var(--gray-500);">No subjects yet.</div>'}</div>`;
+    }
+
+    async function refreshSubjectManager() { await loadSubjectManager(); subjectManagerRender(); }
+
+    async function subjectNameModal(title, helpText, placeholder, onSave, initialValue = '') {
+        return new Promise(resolve => {
+            const modal = document.createElement('div'); modal.className = 'modal-overlay';
+            modal.innerHTML = `<div class="modal" style="max-width:480px;"><button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button><h2>${esc(title)}</h2><p style="color:var(--gray-500);margin:.75rem 0;">${esc(helpText)}</p><div class="form-group"><label>Name *</label><input id="subjectManagerName" class="form-input" value="${esc(initialValue)}" placeholder="${esc(placeholder)}"></div><div style="display:flex;gap:.5rem;justify-content:flex-end;"><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button><button class="btn btn-gold" id="subjectManagerSave">Save</button></div></div>`;
+            document.getElementById('modalContainer').appendChild(modal);
+            const input = modal.querySelector('#subjectManagerName'), btn = modal.querySelector('#subjectManagerSave');
+            const submit = async () => {
+                const name = input.value.trim(); if (!name) { showToast('Please enter a name.', 'error'); return; }
+                btn.disabled = true;
+                try { await onSave(name); modal.remove(); resolve(true); } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); btn.disabled = false; }
+            };
+            btn.onclick = submit; input.onkeydown = e => { if (e.key === 'Enter') submit(); if (e.key === 'Escape') modal.remove(); };
+            setTimeout(() => { input.focus(); input.select(); }, 30);
+        });
+    }
+
+    window.subjectSelectClass = function(index) { subjectManager.classIndex = Number(index) || 0; subjectManager.streamIndex = null; subjectManager.subjectIndex = null; subjectManagerRender(); };
+    window.subjectOpenStream = function(streamIndex) { subjectManager.streamIndex = Number(streamIndex); subjectManager.subjectIndex = null; subjectManagerRender(); };
+    window.subjectBackToStreams = function() { subjectManager.streamIndex = null; subjectManager.subjectIndex = null; subjectManagerRender(); };
+    window.subjectOpenSubject = function(subjectIndex) { subjectManager.subjectIndex = Number(subjectIndex); subjectManagerRender(); };
+    window.subjectBackToSubjects = function() { subjectManager.subjectIndex = null; subjectManagerRender(); };
+
+    window.subjectAddStream = async function() {
+        const c = subjectManager.structure.classes[subjectManager.classIndex];
+        const name = prompt('Stream name:', 'Commerce'); if (!name?.trim()) return;
+        c.streams = getCurrentStreams(c);
+        if (c.streams.some(s => s.name.toLowerCase() === name.trim().toLowerCase())) { showToast('Stream already exists.', 'error'); return; }
+        c.streams.push({ name: name.trim(), subjects: [] });
+        await saveStructure(subjectManager.structure); await refreshSubjectManager();
+    };
+
+    window.subjectAddStreamSubject = async function(streamIndex) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex]; const stream = getCurrentStreams(c)[Number(streamIndex)]; if (!stream) return;
+        await subjectNameModal('Add Subject', `Add inside ${c.name} → ${stream.name}`, 'Mathematics', async name => {
+            if (stream.subjects.some(s => subjectObject(s).name.toLowerCase() === name.toLowerCase())) throw new Error('Subject already exists.');
+            stream.subjects.push({ name: name.trim(), chapters: [] });
+            await saveStructure(subjectManager.structure); await refreshSubjectManager();
+        });
+    };
+
+    window.subjectPromptRenameStreamSubject = async function(streamIndex, subjectIndex) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex]; const stream = getCurrentStreams(c)[Number(streamIndex)]; const sub = stream?.subjects?.[Number(subjectIndex)]; if (!sub) return;
+        const oldName = subjectObject(sub).name;
+        await subjectNameModal('Rename Subject', `Rename "${oldName}"`, 'Subject name', async name => { await subjectRenameStreamSubject(streamIndex, subjectIndex, name); }, oldName);
+    };
+
+    window.subjectRenameStreamSubject = async function(streamIndex, subjectIndex, value) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex]; const stream = getCurrentStreams(c)[Number(streamIndex)]; const sub = stream?.subjects?.[Number(subjectIndex)]; if (!sub) return;
+        const old = subjectObject(sub).name, name = value.trim(); if (!name || name === old) return;
+        stream.subjects[subjectIndex] = subjectObject(sub); stream.subjects[subjectIndex].name = name;
+        for (const r of subjectManager.materials.filter(m => String(m.class) === String(c.name) && String(m.stream || '') === String(stream.name) && String(m.subject) === old)) {
+            const { error } = await supabaseClient.from('materials').update({ subject: name }).eq('id', r.id); if (error) throw error;
+        }
+        await saveStructure(subjectManager.structure); await refreshSubjectManager();
+    };
+
+    window.subjectDeleteStreamSubject = async function(streamIndex, subjectIndex) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex]; const stream = getCurrentStreams(c)[Number(streamIndex)]; if (!stream || !confirm('Delete this subject?')) return;
+        stream.subjects.splice(Number(subjectIndex), 1); subjectManager.subjectIndex = null;
+        await saveStructure(subjectManager.structure); await refreshSubjectManager();
+    };
+
+    window.subjectAddStreamChapter = async function(streamIndex, subjectIndex) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex]; const stream = getCurrentStreams(c)[Number(streamIndex)]; const sub = stream?.subjects?.[Number(subjectIndex)]; if (!sub) return;
+        await subjectNameModal('Add Chapter', `Add inside ${subjectObject(sub).name}`, 'e.g. Chapter 1', async name => {
+            sub.chapters = Array.isArray(sub.chapters) ? sub.chapters : [];
+            if (sub.chapters.some(ch => String(ch).toLowerCase() === name.toLowerCase())) throw new Error('Chapter already exists.');
+            sub.chapters.push(name.trim()); await saveStructure(subjectManager.structure); showToast('Chapter added.', 'success'); await refreshSubjectManager();
+        });
+    };
+
+    function subjectResourceFormHTML(resource, className, subjectName, chapterName, streamName = '') {
+        return `<div class="form-group"><label>Class</label><input class="form-input" value="${esc(className)}" readonly></div><div class="form-group"><label>Subject</label><input class="form-input" value="${esc(subjectName)}" readonly></div><div class="form-group"><label>Chapter</label><input class="form-input" value="${esc(chapterName)}" readonly></div><div class="form-group"><label>Title *</label><input class="form-input" id="smrTitle" value="${esc(resource?.title)}"></div><div class="form-group"><label>Description</label><textarea class="form-input" id="smrDescription" rows="3">${esc(resource?.description)}</textarea></div><div class="form-group"><label>Type *</label><select class="form-input" id="smrType">${['Notes','PDF','DPP','Video','PYQ','MCQ','Test','Revision Sheet'].map(t => `<option value="${t}" ${resource?.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>${adminImageField({label:'Thumbnail',inputId:'smrThumbnail',value:resource?.thumbnail_url,folder:'subject-resources/thumbnails',previewId:'smrThumbnailPreview'})}<div class="form-group"><label>YouTube URL</label><input type="url" class="form-input" id="smrYoutube" value="${esc(resource?.youtube_url)}"></div><div class="form-group"><label>Resource / PDF URL</label><input type="url" class="form-input" id="smrResourceUrl" value="${esc(resource?.resource_url)}"></div><div class="form-group"><label>Download URL</label><input type="url" class="form-input" id="smrDownload" value="${esc(resource?.download_url)}"></div><div class="form-group"><label style="display:flex;align-items:center;gap:.5rem;"><input type="checkbox" id="smrPublished" ${resource?.published !== false ? 'checked' : ''}> Published</label></div>`;
+    }
+
+    async function openSubjectResourceModal(resource, className, subjectName, chapterName, streamName = '') {
+        const modal = document.createElement('div'); modal.className = 'modal-overlay';
+        modal.innerHTML = `<div class="modal" style="max-width:700px;"><button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button><h2>${resource ? 'Edit' : 'Add'} Resource</h2><p style="color:var(--gray-500);margin:.4rem 0 1rem;">${esc(className)}${streamName ? ' → ' + esc(streamName) : ''} → ${esc(subjectName)} → ${esc(chapterName)}</p><div id="subjectResourceForm"></div><div style="display:flex;gap:.5rem;margin-top:1.25rem;"><button class="btn btn-primary" id="subjectResourceSave">Save Resource</button><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button></div></div>`;
+        document.getElementById('modalContainer').appendChild(modal);
+        modal.querySelector('#subjectResourceForm').innerHTML = subjectResourceFormHTML(resource, className, subjectName, chapterName, streamName);
+        modal.querySelector('#subjectResourceSave').onclick = async () => {
+            const payload = {
+                title: modal.querySelector('#smrTitle').value.trim(), description: modal.querySelector('#smrDescription').value.trim(),
+                class: className, stream: streamName || null, subject: subjectName, chapter: chapterName,
+                type: modal.querySelector('#smrType').value, thumbnail_url: modal.querySelector('#smrThumbnail').value.trim(),
+                youtube_url: modal.querySelector('#smrYoutube').value.trim(), resource_url: modal.querySelector('#smrResourceUrl').value.trim(),
+                download_url: modal.querySelector('#smrDownload').value.trim() || null, published: modal.querySelector('#smrPublished').checked
+            };
+            if (!payload.title) { showToast('Title required.', 'error'); return; }
+            const btn = modal.querySelector('#subjectResourceSave'); btn.disabled = true; btn.textContent = 'Saving...';
+            try {
+                let result = resource?.id ? await supabaseClient.from('materials').update(payload).eq('id', resource.id) : await supabaseClient.from('materials').insert(payload).select();
+                if (result.error && /column .* does not exist|stream|download_url/i.test(result.error.message || '')) {
+                    const fallback = { ...payload }; delete fallback.stream; delete fallback.download_url;
+                    result = resource?.id ? await supabaseClient.from('materials').update(fallback).eq('id', resource.id) : await supabaseClient.from('materials').insert(fallback).select();
+                }
+                if (result.error) throw result.error;
+                modal.remove(); showToast(resource?.id ? 'Resource updated.' : 'Resource added.', 'success');
+                await refreshSubjectManager();
+            } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); btn.disabled = false; btn.textContent = 'Save Resource'; }
+        };
+    }
+
+    window.subjectAddResource = async function(subjectIndex, chapterName) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex], sub = subjectObject(c.subjects[subjectIndex]);
+        await openSubjectResourceModal(null, c.name, sub.name, chapterName, '');
+    };
+    window.subjectAddStreamResource = async function(streamIndex, subjectIndex, chapterName) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex], stream = getCurrentStreams(c)[Number(streamIndex)], sub = subjectObject(stream?.subjects?.[Number(subjectIndex)]);
+        if (!stream || !sub) return;
+        await openSubjectResourceModal(null, c.name, sub.name, chapterName, stream.name);
+    };
+    window.subjectEditResource = async function(resourceId) {
+        const r = subjectManager.materials.find(m => String(m.id) === String(resourceId)); if (!r) return;
+        await openSubjectResourceModal(r, r.class, r.subject, r.chapter, r.stream || '');
+    };
+    window.subjectDeleteResource = async function(resourceId) {
+        if (!confirm('Delete this resource?')) return;
+        const { error } = await supabaseClient.from('materials').delete().eq('id', resourceId);
+        if (error) { showToast('Error: ' + friendlyError(error), 'error'); return; }
+        showToast('Resource deleted.', 'success'); await refreshSubjectManager();
+    };
+    window.subjectAddSubject = async function() {
+        const c = subjectManager.structure.classes[subjectManager.classIndex];
+        await subjectNameModal('Add Subject', `Add inside ${c.name}`, 'Mathematics', async name => {
+            if (c.subjects.some(s => subjectObject(s).name.toLowerCase() === name.toLowerCase())) throw new Error('Subject already exists.');
+            c.subjects.push({ name: name.trim(), chapters: [] });
+            await saveStructure(subjectManager.structure); await refreshSubjectManager();
+        });
+    };
+    window.subjectPromptRenameSubject = async function(si) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex], sub = subjectObject(c.subjects[si]);
+        await subjectNameModal('Rename Subject', `Rename "${sub.name}"`, 'Subject name', async name => { await subjectRenameSubject(si, name); }, sub.name);
+    };
+    window.subjectRenameSubject = async function(si, value) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex], sub = subjectObject(c.subjects[si]), name = value.trim();
+        if (!name || name === sub.name) return;
+        const old = sub.name; c.subjects[si] = sub; c.subjects[si].name = name;
+        for (const r of subjectManager.materials.filter(m => String(m.class) === String(c.name) && !m.stream && String(m.subject) === old)) {
+            const { error } = await supabaseClient.from('materials').update({ subject: name }).eq('id', r.id); if (error) throw error;
+        }
+        await saveStructure(subjectManager.structure); await refreshSubjectManager();
+    };
+    window.subjectDeleteSubject = async function(si) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex]; if (!confirm('Delete this subject?')) return;
+        c.subjects.splice(si, 1); subjectManager.subjectIndex = null;
+        await saveStructure(subjectManager.structure); await refreshSubjectManager();
+    };
+    window.subjectAddChapter = async function(si) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex], sub = subjectObject(c.subjects[si]);
+        await subjectNameModal('Add Chapter', `Add inside ${sub.name}`, 'e.g. Chapter 1', async name => {
+            sub.chapters = Array.isArray(sub.chapters) ? sub.chapters : [];
+            if (sub.chapters.some(ch => String(ch).toLowerCase() === name.toLowerCase())) throw new Error('Chapter already exists.');
+            sub.chapters.push(name.trim()); c.subjects[si] = sub;
+            await saveStructure(subjectManager.structure); await refreshSubjectManager();
+        });
+    };
+    async function deleteChapterResources(className, subjectName, chapterName, streamName = '') {
+        const matches = subjectManager.materials.filter(m => String(m.class || '') === String(className || '') && String(m.subject || '') === String(subjectName || '') && String(m.chapter || '') === String(chapterName || '') && String(m.stream || '') === String(streamName || ''));
+        if (!matches.length) return;
+        const { error } = await supabaseClient.from('materials').delete().in('id', matches.map(r => r.id)); if (error) throw error;
+    }
+    window.subjectRenameChapter = async function(si, oldName) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex], sub = subjectObject(c.subjects[si]);
+        await subjectNameModal('Edit Chapter', `Rename "${oldName}"`, 'New chapter name', async name => {
+            const idx = sub.chapters.indexOf(oldName); if (idx >= 0) sub.chapters[idx] = name;
+            for (const r of subjectManager.materials.filter(m => String(m.class) === String(c.name) && !m.stream && String(m.subject) === String(sub.name) && String(m.chapter) === String(oldName))) {
+                const { error } = await supabaseClient.from('materials').update({ chapter: name }).eq('id', r.id); if (error) throw error;
+            }
+            c.subjects[si] = sub; await saveStructure(subjectManager.structure); await refreshSubjectManager();
+        }, oldName);
+    };
+    window.subjectDeleteChapter = async function(si, chapterName) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex], sub = subjectObject(c.subjects[si]);
+        if (!confirm(`Delete chapter "${chapterName}" and its resources?`)) return;
+        await deleteChapterResources(c.name, sub.name, chapterName, '');
+        sub.chapters = sub.chapters.filter(x => x !== chapterName); c.subjects[si] = sub;
+        await saveStructure(subjectManager.structure); showToast('Chapter deleted.', 'success'); await refreshSubjectManager();
+    };
+    window.subjectRenameStreamChapter = async function(streamIndex, subjectIndex, oldName) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex], stream = getCurrentStreams(c)[Number(streamIndex)], sub = stream?.subjects?.[Number(subjectIndex)]; if (!stream || !sub) return;
+        const so = subjectObject(sub);
+        await subjectNameModal('Edit Chapter', `Rename "${oldName}"`, 'New chapter name', async name => {
+            const idx = so.chapters.indexOf(oldName); if (idx >= 0) so.chapters[idx] = name;
+            for (const r of subjectManager.materials.filter(m => String(m.class) === String(c.name) && String(m.stream || '') === String(stream.name) && String(m.subject) === String(so.name) && String(m.chapter) === String(oldName))) {
+                const { error } = await supabaseClient.from('materials').update({ chapter: name }).eq('id', r.id); if (error) throw error;
+            }
+            stream.subjects[Number(subjectIndex)] = so; await saveStructure(subjectManager.structure); await refreshSubjectManager();
+        }, oldName);
+    };
+    window.subjectDeleteStreamChapter = async function(streamIndex, subjectIndex, chapterName) {
+        const c = subjectManager.structure.classes[subjectManager.classIndex], stream = getCurrentStreams(c)[Number(streamIndex)], sub = stream?.subjects?.[Number(subjectIndex)]; if (!stream || !sub) return;
+        const so = subjectObject(sub); if (!confirm(`Delete chapter "${chapterName}" and its resources?`)) return;
+        await deleteChapterResources(c.name, so.name, chapterName, stream.name);
+        so.chapters = so.chapters.filter(x => x !== chapterName); stream.subjects[Number(subjectIndex)] = so;
+        await saveStructure(subjectManager.structure); showToast('Chapter deleted.', 'success'); await refreshSubjectManager();
+    };
+
+    async function renderSubjects(container) {
+        container.innerHTML = `<div class="card"><div style="text-align:center;padding:2rem;"><div class="loading-spinner"></div><p style="margin-top:.75rem;color:var(--gray-500);">Loading subject workspace...</p></div></div>`;
+        try { await loadSubjectManager(); subjectManagerRender(); }
+        catch (error) { container.innerHTML = `<div class="card"><p style="color:var(--red-500);">Error: ${esc(friendlyError(error))}</p></div>`; }
+    }
+
+    // ==================== VIDEOS ====================
+    async function renderVideos(container) {
+        container.innerHTML = '<div style="text-align:center;padding:3rem;"><div class="loading-spinner"></div></div>';
+        try {
+            const { data: videos, error } = await supabaseClient.from('videos').select('*').order('created_at', { ascending: false });
+            if (error) throw error;
+            container.innerHTML = `<div class="card"><div class="card-header"><h2 class="card-title">Videos (${videos?.length || 0})</h2><button class="btn btn-gold" onclick="showVideoForm()">+ Add Video</button></div><div class="table-container"><table><thead><tr><th>Title</th><th>Class</th><th>Subject</th><th>Status</th><th>Actions</th></tr></thead><tbody>${videos?.length ? videos.map(v => `<tr><td>${esc(v.title)}</td><td>${esc(v.class || '-')}</td><td>${esc(v.subject || '-')}</td><td><span class="badge ${v.published ? 'badge-published' : 'badge-draft'}">${v.published ? 'Published' : 'Draft'}</span></td><td><button class="btn btn-primary btn-sm" onclick="showVideoForm('${v.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteVideo('${v.id}')">Delete</button></td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;">No videos</td></tr>'}</tbody></table></div></div>`;
+        } catch (e) { container.innerHTML = `<p style="color:var(--red-500);">Error: ${esc(friendlyError(e))}</p>`; }
+    }
+    function showVideoForm(videoId = null) {
+        const modal = document.createElement('div'); modal.className = 'modal-overlay';
+        modal.innerHTML = `<div class="modal"><button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button><h2 style="margin-bottom:1rem;">${videoId ? 'Edit' : 'Add'} Video</h2><div id="videoFormContent"><div style="text-align:center;padding:2rem;"><div class="loading-spinner"></div></div></div><div style="display:flex;gap:0.5rem;margin-top:1.5rem;"><button class="btn btn-primary" onclick="saveVideo('${videoId || ''}')">Save</button><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button></div></div>`;
+        document.getElementById('modalContainer').appendChild(modal);
+        if (videoId) loadVideoForEdit(videoId); else document.getElementById('videoFormContent').innerHTML = videoFormHTML();
+    }
+    async function loadVideoForEdit(id) {
+        try { const { data, error } = await supabaseClient.from('videos').select('*').eq('id', id).single(); if (error) throw error; document.getElementById('videoFormContent').innerHTML = videoFormHTML(data); }
+        catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+    function videoFormHTML(v = null) {
+        const classOptions = Array.from({length: 12}, (_, i) => `Class ${i+1}`).map(c => `<option ${v?.class === c ? 'selected' : ''}>${c}</option>`).join('');
+        return `<div class="form-group"><label>Title *</label><input type="text" class="form-input" id="vidTitle" value="${esc(v?.title)}"></div><div class="form-group"><label>Description</label><textarea class="form-input" id="vidDescription" rows="3">${esc(v?.description)}</textarea></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;"><div class="form-group"><label>Class</label><select class="form-input" id="vidClass"><option value="">Select</option>${classOptions}</select></div><div class="form-group"><label>Subject</label><input type="text" class="form-input" id="vidSubject" value="${esc(v?.subject)}"></div></div><div class="form-group"><label>Chapter</label><input type="text" class="form-input" id="vidChapter" value="${esc(v?.chapter)}"></div><div class="form-group"><label>YouTube URL *</label><input type="url" class="form-input" id="vidYoutubeUrl" value="${esc(v?.youtube_url)}"></div>${adminImageField({label:'Thumbnail', inputId:'vidThumbnail', value:v?.thumbnail_url, folder:'videos/thumbnails', previewId:'vidThumbnailPreview'})}<div class="form-group"><label>Direct Download URL</label><input type="url" class="form-input" id="vidDownloadUrl" value="${esc(v?.download_url)}"></div><div class="form-group"><label style="display:flex;align-items:center;gap:0.5rem;"><input type="checkbox" id="vidPublished" ${v?.published !== false ? 'checked' : ''}> Published</label></div>`;
+    }
+    async function saveVideo(id) {
+        const payload = { title: document.getElementById('vidTitle').value.trim(), description: document.getElementById('vidDescription').value.trim(), class: document.getElementById('vidClass').value, subject: document.getElementById('vidSubject').value.trim(), chapter: document.getElementById('vidChapter').value.trim(), youtube_url: document.getElementById('vidYoutubeUrl').value.trim(), thumbnail_url: document.getElementById('vidThumbnail').value.trim(), download_url: document.getElementById('vidDownloadUrl').value.trim() || null, published: document.getElementById('vidPublished').checked };
+        if (!payload.title || !payload.youtube_url) { showToast('Title & YouTube URL required', 'error'); return; }
+        try {
+            let result = id ? await supabaseClient.from('videos').update(payload).eq('id', id) : await supabaseClient.from('videos').insert(payload).select();
+            if (result.error) throw result.error;
+            document.querySelector('.modal-overlay')?.remove(); showToast('Video saved!', 'success'); switchPage('videos');
+        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+    async function deleteVideo(id) {
+        if (!confirm('Delete this video?')) return;
+        try { const { error } = await supabaseClient.from('videos').delete().eq('id', id); if (error) throw error; showToast('Deleted', 'success'); switchPage('videos'); }
+        catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+
+    // ==================== NEWS ====================
+    async function renderNews(container) {
+        container.innerHTML = '<div style="text-align:center;padding:3rem;"><div class="loading-spinner"></div></div>';
+        try {
+            const { data: news, error } = await supabaseClient.from('news').select('*').order('published_date', { ascending: false });
+            if (error) throw error;
+            container.innerHTML = `<div class="card"><div class="card-header"><h2 class="card-title">News (${news?.length || 0})</h2><button class="btn btn-gold" onclick="showNewsForm()">+ Add News</button></div><div class="table-container"><table><thead><tr><th>Title</th><th>Category</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody>${news?.length ? news.map(n => `<tr><td>${esc(n.title)}</td><td>${esc(n.category || '-')}</td><td>${esc(n.published_date || '-')}</td><td><span class="badge ${n.published ? 'badge-published' : 'badge-draft'}">${n.published ? 'Published' : 'Draft'}</span></td><td><button class="btn btn-primary btn-sm" onclick="showNewsForm('${n.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteNews('${n.id}')">Delete</button></td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;">No news</td></tr>'}</tbody></table></div></div>`;
+        } catch (e) { container.innerHTML = `<p style="color:var(--red-500);">Error: ${esc(friendlyError(e))}</p>`; }
+    }
+    function showNewsForm(newsId = null) {
+        const modal = document.createElement('div'); modal.className = 'modal-overlay';
+        modal.innerHTML = `<div class="modal"><button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button><h2 style="margin-bottom:1rem;">${newsId ? 'Edit' : 'Add'} News</h2><div id="newsFormContent"><div style="text-align:center;padding:2rem;"><div class="loading-spinner"></div></div></div><div style="display:flex;gap:0.5rem;margin-top:1.5rem;"><button class="btn btn-primary" onclick="saveNews('${newsId || ''}')">Save</button><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button></div></div>`;
+        document.getElementById('modalContainer').appendChild(modal);
+        if (newsId) loadNewsForEdit(newsId); else document.getElementById('newsFormContent').innerHTML = newsFormHTML();
+    }
+    async function loadNewsForEdit(id) {
+        try { const { data, error } = await supabaseClient.from('news').select('*').eq('id', id).single(); if (error) throw error; document.getElementById('newsFormContent').innerHTML = newsFormHTML(data); }
+        catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+    function newsFormHTML(n = null) {
+        const cats = ['Board Exams','Exam Notifications','Admissions','Scholarships','Government Updates','College Admissions','General'];
+        return `<div class="form-group"><label>Title *</label><input type="text" class="form-input" id="newsTitle" value="${esc(n?.title)}"></div><div class="form-group"><label>Content</label><textarea class="form-input" id="newsDescription" rows="5">${esc(n?.description)}</textarea></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;"><div class="form-group"><label>Category</label><select class="form-input" id="newsCategory">${cats.map(c => `<option ${n?.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div><div class="form-group"><label>Date</label><input type="date" class="form-input" id="newsDate" value="${esc(n?.published_date || new Date().toISOString().slice(0,10))}"></div></div>${adminImageField({label:'News Image', inputId:'newsImageUrl', value:n?.image_url, folder:'news/images', previewId:'newsImagePreview'})}<div class="form-group"><label>Article URL</label><input type="url" class="form-input" id="newsArticleUrl" value="${esc(n?.article_url)}"></div><div class="form-group"><label style="display:flex;align-items:center;gap:0.5rem;"><input type="checkbox" id="newsPublished" ${n?.published !== false ? 'checked' : ''}> Published</label></div>`;
+    }
+    async function saveNews(id) {
+        const payload = { title: document.getElementById('newsTitle').value.trim(), description: document.getElementById('newsDescription').value.trim(), category: document.getElementById('newsCategory').value, image_url: document.getElementById('newsImageUrl').value.trim(), article_url: document.getElementById('newsArticleUrl').value.trim(), published_date: document.getElementById('newsDate').value, published: document.getElementById('newsPublished').checked };
+        if (!payload.title) { showToast('Title required', 'error'); return; }
+        try { let result = id ? await supabaseClient.from('news').update(payload).eq('id', id) : await supabaseClient.from('news').insert(payload).select(); if (result.error) throw result.error; document.querySelector('.modal-overlay')?.remove(); showToast('News saved!', 'success'); switchPage('news'); }
+        catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+    async function deleteNews(id) {
+        if (!confirm('Delete this news?')) return;
+        try { const { error } = await supabaseClient.from('news').delete().eq('id', id); if (error) throw error; showToast('Deleted', 'success'); switchPage('news'); }
+        catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+
+    // ==================== CURRENT AFFAIRS ====================
+    async function renderCurrentAffairs(container) {
+        container.innerHTML = '<div style="text-align:center;padding:3rem;"><div class="loading-spinner"></div></div>';
+        try {
+            const { data: affairs, error } = await supabaseClient.from('current_affairs').select('*').order('date', { ascending: false });
+            if (error) throw error;
+            container.innerHTML = `<div class="card"><div class="card-header"><h2 class="card-title">Current Affairs (${affairs?.length || 0})</h2><button class="btn btn-gold" onclick="showCurrentAffairForm()">+ Add Entry</button></div><div class="table-container"><table><thead><tr><th>Title</th><th>Type</th><th>Topic</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody>${affairs?.length ? affairs.map(a => `<tr><td>${esc(a.title)}</td><td><span class="badge">${esc(a.type)}</span></td><td>${esc(a.topic || '-')}</td><td>${esc(a.date || '-')}</td><td><span class="badge ${a.published ? 'badge-published' : 'badge-draft'}">${a.published ? 'Published' : 'Draft'}</span></td><td><button class="btn btn-primary btn-sm" onclick="showCurrentAffairForm('${a.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteCurrentAffair('${a.id}')">Delete</button></td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;">No entries</td></tr>'}</tbody></table></div></div>`;
+        } catch (e) { container.innerHTML = `<p style="color:var(--red-500);">Error: ${esc(friendlyError(e))}</p>`; }
+    }
+    function showCurrentAffairForm(id = null) {
+        const modal = document.createElement('div'); modal.className = 'modal-overlay';
+        modal.innerHTML = `<div class="modal"><button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button><h2 style="margin-bottom:1rem;">${id ? 'Edit' : 'Add'} Current Affair</h2><div id="caFormContent"><div style="text-align:center;padding:2rem;"><div class="loading-spinner"></div></div></div><div style="display:flex;gap:0.5rem;margin-top:1.5rem;"><button class="btn btn-primary" onclick="saveCurrentAffair('${id || ''}')">Save</button><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button></div></div>`;
+        document.getElementById('modalContainer').appendChild(modal);
+        if (id) loadCAForEdit(id); else document.getElementById('caFormContent').innerHTML = caFormHTML();
+    }
+    async function loadCAForEdit(id) {
+        try { const { data, error } = await supabaseClient.from('current_affairs').select('*').eq('id', id).single(); if (error) throw error; document.getElementById('caFormContent').innerHTML = caFormHTML(data); }
+        catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+    function caFormHTML(a = null) {
+        return `<div class="form-group"><label>Title *</label><input type="text" class="form-input" id="caTitle" value="${esc(a?.title)}"></div><div class="form-group"><label>Description</label><textarea class="form-input" id="caDescription" rows="4">${esc(a?.description)}</textarea></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;"><div class="form-group"><label>Type</label><select class="form-input" id="caType">${['Daily','Weekly','Monthly','Quiz','PDF'].map(t => `<option ${a?.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div><div class="form-group"><label>Topic</label><input type="text" class="form-input" id="caTopic" value="${esc(a?.topic)}"></div></div><div class="form-group"><label>Date</label><input type="date" class="form-input" id="caDate" value="${esc(a?.date || new Date().toISOString().slice(0,10))}"></div>${adminImageField({label:'Current Affairs Image', inputId:'caImageUrl', value:a?.image_url, folder:'current-affairs/images', previewId:'caImagePreview'})}<div class="form-group"><label>Resource URL</label><input type="url" class="form-input" id="caResourceUrl" value="${esc(a?.resource_url)}"></div><div class="form-group"><label style="display:flex;align-items:center;gap:0.5rem;"><input type="checkbox" id="caPublished" ${a?.published !== false ? 'checked' : ''}> Published</label></div>`;
+    }
+    async function saveCurrentAffair(id) {
+        const payload = { title: document.getElementById('caTitle').value.trim(), description: document.getElementById('caDescription').value.trim(), type: document.getElementById('caType').value, topic: document.getElementById('caTopic').value.trim(), date: document.getElementById('caDate').value, image_url: document.getElementById('caImageUrl').value.trim() || null, resource_url: document.getElementById('caResourceUrl').value.trim(), published: document.getElementById('caPublished').checked };
+        if (!payload.title) { showToast('Title required', 'error'); return; }
+        try { let result = id ? await supabaseClient.from('current_affairs').update(payload).eq('id', id) : await supabaseClient.from('current_affairs').insert(payload).select(); if (result.error) throw result.error; document.querySelector('.modal-overlay')?.remove(); showToast('Entry saved!', 'success'); switchPage('current-affairs'); }
+        catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+    async function deleteCurrentAffair(id) {
+        if (!confirm('Delete this entry?')) return;
+        try { const { error } = await supabaseClient.from('current_affairs').delete().eq('id', id); if (error) throw error; showToast('Deleted', 'success'); switchPage('current-affairs'); }
+        catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+
+    // ==================== TESTS ====================
+    async function renderTests(container) {
+        container.innerHTML = '<div style="text-align:center;padding:3rem;"><div class="loading-spinner"></div></div>';
+        try {
+            const { data: tests, error } = await supabaseClient.from('tests').select('*').order('created_at', { ascending: false });
+            if (error) throw error;
+            container.innerHTML = `<div class="card"><div class="card-header"><h2 class="card-title">Tests & Quizzes (${tests?.length || 0})</h2><button class="btn btn-gold" onclick="showTestBuilder()">+ Create Test</button></div><div class="table-container"><table><thead><tr><th>Title</th><th>Class</th><th>Subject</th><th>Duration</th><th>Status</th><th>Actions</th></tr></thead><tbody>${tests?.length ? tests.map(t => `<tr><td>${esc(t.title)}</td><td>${esc(t.class || '-')}</td><td>${esc(t.subject || '-')}</td><td>${t.duration || '-'} min</td><td><span class="badge ${t.published ? 'badge-published' : 'badge-draft'}">${t.published ? 'Published' : 'Draft'}</span></td><td><button class="btn btn-primary btn-sm" onclick="showTestBuilder('${t.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteTest('${t.id}')">Delete</button></td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;">No tests</td></tr>'}</tbody></table></div></div>`;
+        } catch (e) { container.innerHTML = `<p style="color:var(--red-500);">Error: ${esc(friendlyError(e))}</p>`; }
+    }
+    function showTestBuilder(id = null) {
+        const modal = document.createElement('div'); modal.className = 'modal-overlay';
+        modal.innerHTML = `<div class="modal" style="max-width:750px;"><button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button><h2 style="margin-bottom:1rem;">${id ? 'Edit' : 'Create'} Test</h2><div id="testFormContent"><div style="text-align:center;padding:2rem;"><div class="loading-spinner"></div></div></div><div style="display:flex;gap:0.5rem;margin-top:1.5rem;"><button class="btn btn-primary" onclick="saveTest('${id || ''}')">Save Test</button><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button></div></div>`;
+        document.getElementById('modalContainer').appendChild(modal);
+        if (id) loadTestForEdit(id); else { document.getElementById('testFormContent').innerHTML = testFormHTML(); window._questions = []; addQuestion(); }
+    }
+    async function loadTestForEdit(id) {
+        try {
+            const { data: test, error } = await supabaseClient.from('tests').select('*').eq('id', id).single();
+            if (error) throw error;
+            document.getElementById('testFormContent').innerHTML = testFormHTML(test);
+            const { data: qs } = await supabaseClient.from('test_questions').select('*').eq('test_id', id).order('question_order');
+            window._questions = (qs || []).map(q => ({ question: q.question, option_a: q.option_a, option_b: q.option_b, option_c: q.option_c, option_d: q.option_d, correct_answer: q.correct_answer, explanation: q.explanation || '' }));
+            renderQuestionList();
+        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+    function testFormHTML(t = null) {
+        const classOptions = Array.from({length: 12}, (_, i) => `Class ${i+1}`).map(c => `<option ${t?.class === c ? 'selected' : ''}>${c}</option>`).join('');
+        return `<div class="form-group"><label>Test Title *</label><input class="form-input" id="testTitle" value="${esc(t?.title)}"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;"><div class="form-group"><label>Class</label><select class="form-input" id="testClass"><option value="">Select</option>${classOptions}</select></div><div class="form-group"><label>Subject</label><input class="form-input" id="testSubject" value="${esc(t?.subject)}"></div></div><div class="form-group"><label>Duration (minutes) *</label><input type="number" class="form-input" id="testDuration" value="${t?.duration || 30}"></div><div class="form-group"><label>Description</label><textarea class="form-input" id="testDescription" rows="2">${esc(t?.description)}</textarea></div><div class="form-group"><label style="display:flex;align-items:center;gap:.5rem;"><input type="checkbox" id="testPublished" ${t?.published !== false ? 'checked' : ''}> Published</label></div><hr style="margin:1rem 0;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;"><h3>Questions</h3><button class="btn btn-gold btn-sm" type="button" onclick="addQuestion()">+ Add Question</button></div><div id="questionsList"></div>`;
+    }
+    window._questions = [];
+    window.addQuestion = function() {
+        window._questions.push({ question: '', option_a: '', option_b: '', option_c: '', option_d: '', correct_answer: 'A', explanation: '' });
+        renderQuestionList();
+    };
+    window.removeQuestion = function(i) { window._questions.splice(i, 1); renderQuestionList(); };
+    window.updateQuestion = function(i, field, val) { window._questions[i][field] = val; };
+    function renderQuestionList() {
+        const el = document.getElementById('questionsList'); if (!el) return;
+        el.innerHTML = window._questions.map((q, i) => `
+            <div style="border:1px solid var(--navy-100);border-radius:10px;padding:.85rem;margin-bottom:.75rem;background:var(--gray-50);">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;">
+                    <strong>Q${i + 1}</strong>
+                    <button class="btn btn-danger btn-sm" type="button" onclick="removeQuestion(${i})">Remove</button>
+                </div>
+                <div class="form-group"><input class="form-input" placeholder="Question text" value="${esc(q.question)}" oninput="updateQuestion(${i}, 'question', this.value)"></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;">
+                    <input class="form-input" placeholder="Option A" value="${esc(q.option_a)}" oninput="updateQuestion(${i}, 'option_a', this.value)">
+                    <input class="form-input" placeholder="Option B" value="${esc(q.option_b)}" oninput="updateQuestion(${i}, 'option_b', this.value)">
+                    <input class="form-input" placeholder="Option C" value="${esc(q.option_c)}" oninput="updateQuestion(${i}, 'option_c', this.value)">
+                    <input class="form-input" placeholder="Option D" value="${esc(q.option_d)}" oninput="updateQuestion(${i}, 'option_d', this.value)">
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 2fr;gap:.5rem;margin-top:.5rem;">
+                    <select class="form-input" onchange="updateQuestion(${i}, 'correct_answer', this.value)">
+                        ${['A','B','C','D'].map(c => `<option value="${c}" ${q.correct_answer === c ? 'selected' : ''}>Correct: ${c}</option>`).join('')}
+                    </select>
+                    <input class="form-input" placeholder="Explanation (optional)" value="${esc(q.explanation)}" oninput="updateQuestion(${i}, 'explanation', this.value)">
+                </div>
+            </div>`).join('');
+    }
+    async function saveTest(id) {
+        const title = document.getElementById('testTitle').value.trim();
+        if (!title) { showToast('Title required', 'error'); return; }
+        const payload = { title, class: document.getElementById('testClass').value, subject: document.getElementById('testSubject').value.trim(), duration: Number(document.getElementById('testDuration').value) || 30, description: document.getElementById('testDescription').value.trim(), published: document.getElementById('testPublished').checked };
+        try {
+            let testId = id;
+            if (id) { const { error } = await supabaseClient.from('tests').update(payload).eq('id', id); if (error) throw error; await supabaseClient.from('test_questions').delete().eq('test_id', id); }
+            else { const { data, error } = await supabaseClient.from('tests').insert(payload).select().single(); if (error) throw error; testId = data.id; }
+            if (window._questions.length) {
+                const qPayload = window._questions.filter(q => q.question.trim()).map((q, i) => ({ test_id: testId, question: q.question, option_a: q.option_a, option_b: q.option_b, option_c: q.option_c, option_d: q.option_d, correct_answer: q.correct_answer, explanation: q.explanation, question_order: i }));
+                const { error: qe } = await supabaseClient.from('test_questions').insert(qPayload); if (qe) throw qe;
+            }
+            document.querySelector('.modal-overlay')?.remove(); showToast('Test saved!', 'success'); switchPage('tests');
+        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+    async function deleteTest(id) {
+        if (!confirm('Delete this test and its questions?')) return;
+        try {
+            await supabaseClient.from('test_questions').delete().eq('test_id', id);
+            const { error } = await supabaseClient.from('tests').delete().eq('id', id); if (error) throw error;
+            showToast('Deleted', 'success'); switchPage('tests');
+        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+
+    // ==================== ROADMAPS ====================
+    async function renderRoadmaps(container) {
+        container.innerHTML = '<div style="text-align:center;padding:3rem;"><div class="loading-spinner"></div></div>';
+        try {
+            const { data: roadmaps, error } = await supabaseClient.from('roadmaps').select('*').order('created_at', { ascending: false });
+            if (error) throw error;
+            container.innerHTML = `<div class="card"><div class="card-header"><h2 class="card-title">Roadmaps (${roadmaps?.length || 0})</h2><button class="btn btn-gold" onclick="showRoadmapForm()">+ Add Roadmap</button></div><div class="table-container"><table><thead><tr><th>Name</th><th>Duration</th><th>Difficulty</th><th>Status</th><th>Actions</th></tr></thead><tbody>${roadmaps?.length ? roadmaps.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.duration || '-')}</td><td>${esc(r.difficulty || '-')}</td><td><span class="badge ${r.published ? 'badge-published' : 'badge-draft'}">${r.published ? 'Published' : 'Draft'}</span></td><td><button class="btn btn-primary btn-sm" onclick="showRoadmapForm('${r.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteRoadmap('${r.id}')">Delete</button></td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;">No roadmaps</td></tr>'}</tbody></table></div></div>`;
+        } catch (e) { container.innerHTML = `<p style="color:var(--red-500);">Error: ${esc(friendlyError(e))}</p>`; }
+    }
+    function showRoadmapForm(id = null) {
+        const modal = document.createElement('div'); modal.className = 'modal-overlay';
+        modal.innerHTML = `<div class="modal" style="max-width:750px;"><button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button><h2 style="margin-bottom:1rem;">${id ? 'Edit' : 'Add'} Roadmap</h2><div id="roadmapFormContent"><div style="text-align:center;padding:2rem;"><div class="loading-spinner"></div></div></div><div style="display:flex;gap:0.5rem;margin-top:1.5rem;"><button class="btn btn-primary" onclick="saveRoadmap('${id || ''}')">Save Roadmap</button><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button></div></div>`;
+        document.getElementById('modalContainer').appendChild(modal);
+        if (id) loadRoadmapForEdit(id); else { document.getElementById('roadmapFormContent').innerHTML = roadmapFormHTML(); window._steps = []; addStep(); }
+    }
+    async function loadRoadmapForEdit(id) {
+        try {
+            const { data: roadmap, error } = await supabaseClient.from('roadmaps').select('*').eq('id', id).single();
+            if (error) throw error;
+            document.getElementById('roadmapFormContent').innerHTML = roadmapFormHTML(roadmap);
+            const { data: steps } = await supabaseClient.from('roadmap_steps').select('*').eq('roadmap_id', id).order('step_order');
+            window._steps = (steps || []).map(s => ({ month: s.month || '', title: s.title || '', subjects: s.subjects || [], topics: s.topics || [] }));
+            renderStepList();
+        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+    function roadmapFormHTML(r = null) {
+        return `<div class="form-group"><label>Roadmap Name *</label><input class="form-input" id="rmName" value="${esc(r?.name)}" placeholder="e.g. JEE Main Roadmap"></div><div class="form-group"><label>Description</label><textarea class="form-input" id="rmDescription" rows="3">${esc(r?.description)}</textarea></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;"><div class="form-group"><label>Duration</label><input class="form-input" id="rmDuration" value="${esc(r?.duration)}" placeholder="e.g. 6 Months"></div><div class="form-group"><label>Difficulty</label><select class="form-input" id="rmDifficulty">${['Easy','Medium','Hard'].map(d => `<option ${r?.difficulty === d ? 'selected' : ''}>${d}</option>`).join('')}</select></div></div><div class="form-group"><label style="display:flex;align-items:center;gap:.5rem;"><input type="checkbox" id="rmPublished" ${r?.published !== false ? 'checked' : ''}> Published</label></div><hr style="margin:1rem 0;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;"><h3>Steps / Phases</h3><button class="btn btn-gold btn-sm" type="button" onclick="addStep()">+ Add Step</button></div><div id="stepsList"></div>`;
+    }
+    window._steps = [];
+    window.addStep = function() { window._steps.push({ month: '', title: '', subjects: [], topics: [] }); renderStepList(); };
+    window.removeStep = function(i) { window._steps.splice(i, 1); renderStepList(); };
+    window.updateStep = function(i, field, val) { if (field === 'subjects' || field === 'topics') window._steps[i][field] = val.split(',').map(s => s.trim()).filter(Boolean); else window._steps[i][field] = val; };
+    function renderStepList() {
+        const el = document.getElementById('stepsList'); if (!el) return;
+        el.innerHTML = window._steps.map((s, i) => `
+            <div style="border:1px solid var(--navy-100);border-radius:10px;padding:.85rem;margin-bottom:.75rem;background:var(--gray-50);">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;"><strong>Step ${i + 1}</strong><button class="btn btn-danger btn-sm" type="button" onclick="removeStep(${i})">Remove</button></div>
+                <div style="display:grid;grid-template-columns:1fr 2fr;gap:.5rem;">
+                    <input class="form-input" placeholder="Month" value="${esc(s.month)}" oninput="updateStep(${i}, 'month', this.value)">
+                    <input class="form-input" placeholder="Step Title" value="${esc(s.title)}" oninput="updateStep(${i}, 'title', this.value)">
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.5rem;">
+                    <input class="form-input" placeholder="Subjects (comma separated)" value="${esc((s.subjects || []).join(', '))}" oninput="updateStep(${i}, 'subjects', this.value)">
+                    <input class="form-input" placeholder="Topics (comma separated)" value="${esc((s.topics || []).join(', '))}" oninput="updateStep(${i}, 'topics', this.value)">
+                </div>
+            </div>`).join('');
+    }
+    async function saveRoadmap(id) {
+        const name = document.getElementById('rmName').value.trim(); if (!name) { showToast('Name required', 'error'); return; }
+        const payload = { name, description: document.getElementById('rmDescription').value.trim(), duration: document.getElementById('rmDuration').value.trim(), difficulty: document.getElementById('rmDifficulty').value, published: document.getElementById('rmPublished').checked };
+        try {
+            let roadmapId = id;
+            if (id) { const { error } = await supabaseClient.from('roadmaps').update(payload).eq('id', id); if (error) throw error; await supabaseClient.from('roadmap_steps').delete().eq('roadmap_id', id); }
+            else { const { data, error } = await supabaseClient.from('roadmaps').insert(payload).select().single(); if (error) throw error; roadmapId = data.id; }
+            if (window._steps.length) {
+                const stepsPayload = window._steps.filter(s => s.title.trim()).map((s, i) => ({ roadmap_id: roadmapId, month: s.month, title: s.title, subjects: s.subjects, topics: s.topics, step_order: i }));
+                const { error: se } = await supabaseClient.from('roadmap_steps').insert(stepsPayload); if (se) throw se;
+            }
+            document.querySelector('.modal-overlay')?.remove(); showToast('Roadmap saved!', 'success'); switchPage('roadmaps');
+        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+    async function deleteRoadmap(id) {
+        if (!confirm('Delete this roadmap?')) return;
+        try {
+            await supabaseClient.from('roadmap_steps').delete().eq('roadmap_id', id);
+            const { error } = await supabaseClient.from('roadmaps').delete().eq('id', id); if (error) throw error;
+            showToast('Deleted', 'success'); switchPage('roadmaps');
+        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+
+    // ==================== SKILL CATEGORIES ====================
+    async function renderSkillCategoriesAdmin(container) {
+        container.innerHTML = '<div style="text-align:center;padding:3rem;"><div class="loading-spinner"></div></div>';
+        try {
+            const { data: categories, error } = await supabaseClient.from('skill_categories').select('*').order('name');
+            if (error) throw error;
+            container.innerHTML = `<div class="card"><div class="card-header"><h2 class="card-title">Skill Categories (${categories?.length || 0})</h2><button class="btn btn-gold" onclick="showSkillCategoryForm()">+ Add Category</button></div><div class="table-container"><table><thead><tr><th>Icon</th><th>Name</th><th>Description</th><th>Actions</th></tr></thead><tbody>${categories?.length ? categories.map(c => `<tr><td>${esc(c.icon || '📁')}</td><td><strong>${esc(c.name)}</strong></td><td>${esc(c.description || '-')}</td><td><button class="btn btn-primary btn-sm" onclick="showSkillCategoryForm('${c.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteSkillCategory('${c.id}')">Delete</button></td></tr>`).join('') : '<tr><td colspan="4" style="text-align:center;">No categories</td></tr>'}</tbody></table></div></div>`;
+        } catch (e) { container.innerHTML = `<p style="color:var(--red-500);">Error: ${esc(friendlyError(e))}</p>`; }
+    }
+    function showSkillCategoryForm(id = null) {
+        const modal = document.createElement('div'); modal.className = 'modal-overlay';
+        modal.innerHTML = `<div class="modal"><button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button><h2 style="margin-bottom:1rem;">${id ? 'Edit' : 'Add'} Skill Category</h2><div id="scFormContent"><div style="text-align:center;padding:2rem;"><div class="loading-spinner"></div></div></div><div style="display:flex;gap:0.5rem;margin-top:1.5rem;"><button class="btn btn-primary" onclick="saveSkillCategory('${id || ''}')">Save</button><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button></div></div>`;
+        document.getElementById('modalContainer').appendChild(modal);
+        if (id) loadSkillCategoryForEdit(id); else document.getElementById('scFormContent').innerHTML = skillCategoryFormHTML();
+    }
+    async function loadSkillCategoryForEdit(id) {
+        try { const { data, error } = await supabaseClient.from('skill_categories').select('*').eq('id', id).single(); if (error) throw error; document.getElementById('scFormContent').innerHTML = skillCategoryFormHTML(data); }
+        catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+    function skillCategoryFormHTML(c = null) {
+        return `<div class="form-group"><label>Name *</label><input class="form-input" id="scName" value="${esc(c?.name)}"></div><div class="form-group"><label>Description</label><textarea class="form-input" id="scDescription" rows="3">${esc(c?.description)}</textarea></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;"><div class="form-group"><label>Icon (emoji)</label><input class="form-input" id="scIcon" value="${esc(c?.icon || '📁')}"></div><div class="form-group"><label>Color</label><input type="color" class="form-input" id="scColor" value="${esc(c?.color || '#1a73e8')}"></div></div>${adminImageField({label:'Cover Image', inputId:'scImageUrl', value:c?.image_url, folder:'skill-categories/images', previewId:'scImagePreview'})}`;
+    }
+    async function saveSkillCategory(id) {
+        const payload = { name: document.getElementById('scName').value.trim(), description: document.getElementById('scDescription').value.trim(), icon: document.getElementById('scIcon').value.trim(), color: document.getElementById('scColor').value, image_url: document.getElementById('scImageUrl').value.trim() };
+        if (!payload.name) { showToast('Name required', 'error'); return; }
+        try { let result = id ? await supabaseClient.from('skill_categories').update(payload).eq('id', id) : await supabaseClient.from('skill_categories').insert(payload).select(); if (result.error) throw result.error; document.querySelector('.modal-overlay')?.remove(); showToast('Category saved!', 'success'); switchPage('skill-categories'); }
+        catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+    async function deleteSkillCategory(id) {
+        if (!confirm('Delete this category?')) return;
+        try { const { error } = await supabaseClient.from('skill_categories').delete().eq('id', id); if (error) throw error; showToast('Deleted', 'success'); switchPage('skill-categories'); }
+        catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+
+    // ==================== SKILL RESOURCES ====================
+    async function renderSkillResourcesAdmin(container) {
+        container.innerHTML = '<div style="text-align:center;padding:3rem;"><div class="loading-spinner"></div></div>';
+        try {
+            const { data: resources, error } = await supabaseClient.from('skill_resources').select('*').order('created_at', { ascending: false });
+            if (error) throw error;
+            container.innerHTML = `<div class="card"><div class="card-header"><h2 class="card-title">Skill Resources (${resources?.length || 0})</h2><button class="btn btn-gold" onclick="showSkillResourceForm()">+ Add Skill Resource</button></div><div class="table-container"><table><thead><tr><th>Title</th><th>Category</th><th>Type</th><th>Difficulty</th><th>Status</th><th>Actions</th></tr></thead><tbody>${resources?.length ? resources.map(r => `<tr><td>${esc(r.title)}</td><td>${esc(r.category_name || '-')}</td><td><span class="badge">${esc(r.type || 'Article')}</span></td><td>${esc(r.difficulty || '-')}</td><td><span class="badge ${r.published ? 'badge-published' : 'badge-draft'}">${r.published ? 'Published' : 'Draft'}</span></td><td><button class="btn btn-primary btn-sm" onclick="showSkillResourceForm('${r.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteSkillResource('${r.id}')">Delete</button></td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;">No skill resources</td></tr>'}</tbody></table></div></div>`;
+        } catch (e) { container.innerHTML = `<p style="color:var(--red-500);">Error: ${esc(friendlyError(e))}</p>`; }
+    }
+    function showSkillResourceForm(id = null) {
+        const modal = document.createElement('div'); modal.className = 'modal-overlay';
+        modal.innerHTML = `<div class="modal" style="max-width:680px;"><button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button><h2 style="margin-bottom:1rem;">${id ? 'Edit' : 'Add'} Skill Resource</h2><div id="srFormContent"><div style="text-align:center;padding:2rem;"><div class="loading-spinner"></div></div></div><div style="display:flex;gap:0.5rem;margin-top:1.5rem;"><button class="btn btn-primary" onclick="saveSkillResource('${id || ''}')">Save</button><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button></div></div>`;
+        document.getElementById('modalContainer').appendChild(modal);
+        if (id) loadSkillResourceForEdit(id); else loadSkillResourceFormDefaults();
+    }
+    async function loadSkillResourceForEdit(id) {
+        try {
+            const { data, error } = await supabaseClient.from('skill_resources').select('*').eq('id', id).single();
+            if (error) throw error;
+            await loadSkillResourceFormDefaults(data);
+        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+    async function loadSkillResourceFormDefaults(r = null) {
+        const { data: cats } = await supabaseClient.from('skill_categories').select('*').order('name');
+        document.getElementById('srFormContent').innerHTML = skillResourceFormHTML(r, cats || []);
+    }
+    function skillResourceFormHTML(r = null, cats = []) {
+        return `<div class="form-group"><label>Title *</label><input class="form-input" id="srTitle" value="${esc(r?.title)}"></div><div class="form-group"><label>Description</label><textarea class="form-input" id="srDescription" rows="3">${esc(r?.description)}</textarea></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;"><div class="form-group"><label>Category</label><select class="form-input" id="srCategoryId">${cats.map(c => `<option value="${c.id}" ${String(r?.category_id) === String(c.id) ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div><div class="form-group"><label>Type</label><select class="form-input" id="srType">${['Article','Video','Course','PDF','Tutorial'].map(t => `<option ${r?.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div><div class="form-group"><label>Difficulty</label><select class="form-input" id="srDifficulty">${['Beginner','Intermediate','Advanced'].map(d => `<option ${r?.difficulty === d ? 'selected' : ''}>${d}</option>`).join('')}</select></div><div class="form-group"><label>Duration</label><input class="form-input" id="srDuration" value="${esc(r?.duration)}" placeholder="e.g. 1h 20m"></div></div>${adminImageField({label:'Thumbnail', inputId:'srThumbnail', value:r?.thumbnail_url, folder:'skill-resources/thumbnails', previewId:'srThumbnailPreview'})}<div class="form-group"><label>Resource URL</label><input type="url" class="form-input" id="srResourceUrl" value="${esc(r?.resource_url)}"></div><div class="form-group"><label>YouTube URL</label><input type="url" class="form-input" id="srYoutubeUrl" value="${esc(r?.youtube_url)}"></div><div class="form-group"><label>Author</label><input class="form-input" id="srAuthor" value="${esc(r?.author)}"></div><div class="form-group"><label style="display:flex;align-items:center;gap:.5rem;"><input type="checkbox" id="srPublished" ${r?.published !== false ? 'checked' : ''}> Published</label></div>`;
+    }
+    async function saveSkillResource(id) {
+        const catSelect = document.getElementById('srCategoryId');
+        const categoryName = catSelect.options[catSelect.selectedIndex]?.textContent || '';
+        const payload = { title: document.getElementById('srTitle').value.trim(), description: document.getElementById('srDescription').value.trim(), category_id: catSelect.value || null, category_name: categoryName, type: document.getElementById('srType').value, difficulty: document.getElementById('srDifficulty').value, duration: document.getElementById('srDuration').value.trim(), thumbnail_url: document.getElementById('srThumbnail').value.trim(), resource_url: document.getElementById('srResourceUrl').value.trim(), youtube_url: document.getElementById('srYoutubeUrl').value.trim(), author: document.getElementById('srAuthor').value.trim(), published: document.getElementById('srPublished').checked };
+        if (!payload.title) { showToast('Title required', 'error'); return; }
+        try { let result = id ? await supabaseClient.from('skill_resources').update(payload).eq('id', id) : await supabaseClient.from('skill_resources').insert(payload).select(); if (result.error) throw result.error; document.querySelector('.modal-overlay')?.remove(); showToast('Skill resource saved!', 'success'); switchPage('skill-resources'); }
+        catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+    async function deleteSkillResource(id) {
+        if (!confirm('Delete this skill resource?')) return;
+        try { const { error } = await supabaseClient.from('skill_resources').delete().eq('id', id); if (error) throw error; showToast('Deleted', 'success'); switchPage('skill-resources'); }
+        catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+
+    // ==================== INIT ====================
+    checkSession();
+    if (supabaseClient) {
+        supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+            if (session?.user && !currentUser) await verifyAdmin(session.user);
+        });
+    }
+    </script>
+</body>
+</html>
