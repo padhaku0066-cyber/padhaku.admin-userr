@@ -1513,17 +1513,118 @@
             </div>
         </div></section>`;
     }
-            function renderClasses11(container) {
+               function renderClasses11(container) {
         const seniorClasses = [];
         [11,12].forEach(n => {
-            ...
+            const first = streams11.find(s => String(s.classId) === String(n));
+            if (!first) return;
+            seniorClasses.push({ id: first.classId, name: first.className, streams: getSeniorStreams(first.classId) });
         });
         container.innerHTML = `<section class="section"><div class="container">
-            ...
+            <button class="btn btn-navy" style="margin-bottom:1.5rem;" onclick="goBack()">← Back</button>
+            <h2 class="section-title">Classes 11–12</h2>
+            <p class="section-subtitle">Select Class 11 or Class 12, then choose a stream.</p>
+            <div class="card-grid">
+                ${seniorClasses.map(c => {
+                    const classToken = navToken(c.id);
+                    return `<div class="card" onclick="openSeniorClassToken('${classToken}')">
+                        <div class="card-icon">🎓</div>
+                        <h3>${esc(c.name)}</h3>
+                        <p>${c.streams.length} Streams</p>
+                        <div style="display:flex;flex-wrap:wrap;gap:.25rem;margin-bottom:.75rem;">
+                            ${c.streams.slice(0,4).map(s => `<span class="badge">${esc(s.name)}</span>`).join('')}
+                        </div>
+                        <span style="color:var(--gold-600);font-weight:600;">View Streams →</span>
+                    </div>`;
+                }).join('')}
+            </div>
         </div></section>`;
     }
+
+    // ==================== ALL CLASSES 1-12 (Attractive Cards) ====================
+    function renderAllClasses(container) {
+        const seniorStreamsMap = {};
+        streams11.forEach(s => {
+            if (!seniorStreamsMap[s.classId]) seniorStreamsMap[s.classId] = { id: s.classId, name: s.className, streams: [] };
+            seniorStreamsMap[s.classId].streams.push(s);
+        });
+        const seniorClasses = [11, 12]
+            .map(n => seniorStreamsMap[String(n)] || seniorStreamsMap[n])
+            .filter(Boolean);
+
+        const juniorGradients = [
+            { bg: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)', accent: '#b45309', icon: '🌱' },
+            { bg: 'linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%)', accent: '#1d4ed8', icon: '📗' },
+            { bg: 'linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%)', accent: '#15803d', icon: '📘' },
+            { bg: 'linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%)', accent: '#be185d', icon: '📙' },
+            { bg: 'linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%)', accent: '#6d28d9', icon: '📕' },
+            { bg: 'linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%)', accent: '#c2410c', icon: '📔' },
+            { bg: 'linear-gradient(135deg, #cffafe 0%, #a5f3fc 100%)', accent: '#0e7490', icon: '📓' },
+            { bg: 'linear-gradient(135deg, #fee2e2 0%, #fecaca 100%)', accent: '#b91c1c', icon: '📒' },
+            { bg: 'linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%)', accent: '#4338ca', icon: '📚' },
+            { bg: 'linear-gradient(135deg, #fae8ff 0%, #f5d0fe 100%)', accent: '#a21caf', icon: '📖' }
+        ];
+
+        const juniorCards = classes.map((c, i) => {
+            const style = juniorGradients[i % juniorGradients.length];
+            const token = navToken(c.id);
+            const names = c.subjects.map(getSubjectName);
+            return `
+            <div class="class-card" onclick="openClassToken('${token}')" style="background:${style.bg};">
+                <div class="class-card-top">
+                    <div class="class-card-icon" style="background:rgba(255,255,255,0.7); color:${style.accent};">${style.icon}</div>
+                    <span class="class-card-badge" style="background:${style.accent};">Class ${c.id}</span>
+                </div>
+                <h3 class="class-card-title" style="color:${style.accent};">${esc(c.name)}</h3>
+                <p class="class-card-sub">${c.subjects.length} Subjects • ${names.slice(0,2).join(', ')}${names.length > 2 ? ' +' + (names.length - 2) : ''}</p>
+                <div class="class-card-cta" style="color:${style.accent};">View Subjects <span>→</span></div>
+            </div>`;
+        }).join('');
+
+        const seniorCards = seniorClasses.map((c, i) => {
+            const is12 = String(c.id) === '12';
+            const bg = is12
+                ? 'linear-gradient(135deg, #fef9c3 0%, #fde047 100%)'
+                : 'linear-gradient(135deg, #e0f2fe 0%, #7dd3fc 100%)';
+            const accent = is12 ? '#854d0e' : '#075985';
+            const icon = is12 ? '🏆' : '🎓';
+            const token = navToken(c.id);
+            return `
+            <div class="class-card" onclick="openSeniorClassToken('${token}')" style="background:${bg};">
+                <div class="class-card-top">
+                    <div class="class-card-icon" style="background:rgba(255,255,255,0.7); color:${accent};">${icon}</div>
+                    <span class="class-card-badge" style="background:${accent};">Class ${c.id}</span>
+                </div>
+                <h3 class="class-card-title" style="color:${accent};">${esc(c.name)}</h3>
+                <p class="class-card-sub">${c.streams.length} Streams • ${c.streams.map(s => s.name).join(', ')}</p>
+                <div class="class-card-cta" style="color:${accent};">View Streams <span>→</span></div>
+            </div>`;
+        }).join('');
+
+        container.innerHTML = `
+        <section class="section" style="padding-top:1.5rem !important;">
+            <div class="container">
+                <button class="btn btn-navy" style="margin-bottom:1.25rem;" onclick="goBack()">← Back</button>
+                <h2 class="section-title">All Classes (1–12)</h2>
+                <p class="section-subtitle">Select your class to access subjects and chapter-wise resources</p>
+
+                <h3 style="margin:1.5rem 0 1rem; font-size:1.2rem; color:var(--navy-900); display:flex; align-items:center; gap:8px;">
+                    <span style="width:6px; height:22px; background:linear-gradient(180deg,#1a73e8,#60a5fa); border-radius:4px;"></span>
+                    Classes 1–10
+                </h3>
+                <div class="class-card-grid">${juniorCards}</div>
+
+                ${seniorCards ? `
+                <h3 style="margin:2rem 0 1rem; font-size:1.2rem; color:var(--navy-900); display:flex; align-items:center; gap:8px;">
+                    <span style="width:6px; height:22px; background:linear-gradient(180deg,#f59e0b,#fbbf24); border-radius:4px;"></span>
+                    Classes 11–12 (Senior Secondary)
+                </h3>
+                <div class="class-card-grid">${seniorCards}</div>` : ''}
+            </div>
+        </section>`;
+    }
+
     function renderSeniorClassDetail(container, classId) {
-        const streams = getSeniorStreams(classId);
         const className = streams[0]?.className || `Class ${classId}`;
         container.innerHTML = `<section class="section"><div class="container">
             <button class="btn btn-navy" style="margin-bottom:1.5rem;" onclick="goBack()">← Back</button>
