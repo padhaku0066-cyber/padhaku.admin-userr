@@ -1365,16 +1365,22 @@
         stream.subjects.splice(Number(subjectIndex), 1); subjectManager.subjectIndex = null;
         await saveStructure(subjectManager.structure); await refreshSubjectManager();
     };
-
-    window.subjectAddStreamChapter = async function(streamIndex, subjectIndex) {
-        const c = subjectManager.structure.classes[subjectManager.classIndex]; const stream = getCurrentStreams(c)[Number(streamIndex)]; const sub = stream?.subjects?.[Number(subjectIndex)]; if (!sub) return;
-        await subjectNameModal('Add Chapter', `Add inside ${subjectObject(sub).name}`, 'e.g. Chapter 1', async name => {
-            sub.chapters = Array.isArray(sub.chapters) ? sub.chapters : [];
-            if (sub.chapters.some(ch => String(ch).toLowerCase() === name.toLowerCase())) throw new Error('Chapter already exists.');
-            sub.chapters.push(name.trim()); await saveStructure(subjectManager.structure); showToast('Chapter added.', 'success'); await refreshSubjectManager();
-        });
-    };
-
+window.subjectAddStreamChapter = async function(streamIndex, subjectIndex) {
+    const c = subjectManager.structure.classes[subjectManager.classIndex];
+    const streams = getCurrentStreams(c);
+    const stream = streams[Number(streamIndex)];
+    const rawSub = stream?.subjects?.[Number(subjectIndex)];
+    if (!stream || !rawSub) return;
+    const sub = subjectObject(rawSub);
+    stream.subjects[Number(subjectIndex)] = sub;
+    await subjectNameModal('Add Chapter', `Add inside ${sub.name}`, 'e.g. Chapter 1', async name => {
+        if (sub.chapters.some(ch => String(ch).toLowerCase() === name.toLowerCase())) throw new Error('Chapter already exists.');
+        sub.chapters.push(name.trim());
+        await saveStructure(subjectManager.structure);
+        showToast('Chapter added.', 'success');
+        await refreshSubjectManager();
+    });
+};
     function subjectResourceFormHTML(resource, className, subjectName, chapterName, streamName = '') {
         return `<div class="form-group"><label>Class</label><input class="form-input" value="${esc(className)}" readonly></div><div class="form-group"><label>Subject</label><input class="form-input" value="${esc(subjectName)}" readonly></div><div class="form-group"><label>Chapter</label><input class="form-input" value="${esc(chapterName)}" readonly></div><div class="form-group"><label>Title *</label><input class="form-input" id="smrTitle" value="${esc(resource?.title)}"></div><div class="form-group"><label>Description</label><textarea class="form-input" id="smrDescription" rows="3">${esc(resource?.description)}</textarea></div><div class="form-group"><label>Type *</label><select class="form-input" id="smrType">${['Notes','PDF','DPP','Video','PYQ','MCQ','Test','Revision Sheet'].map(t => `<option value="${t}" ${resource?.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>${adminImageField({label:'Thumbnail',inputId:'smrThumbnail',value:resource?.thumbnail_url,folder:'subject-resources/thumbnails',previewId:'smrThumbnailPreview'})}<div class="form-group"><label>YouTube URL</label><input type="url" class="form-input" id="smrYoutube" value="${esc(resource?.youtube_url)}"></div><div class="form-group"><label>Resource / PDF URL</label><input type="url" class="form-input" id="smrResourceUrl" value="${esc(resource?.resource_url)}"></div><div class="form-group"><label>Download URL</label><input type="url" class="form-input" id="smrDownload" value="${esc(resource?.download_url)}"></div><div class="form-group"><label style="display:flex;align-items:center;gap:.5rem;"><input type="checkbox" id="smrPublished" ${resource?.published !== false ? 'checked' : ''}> Published</label></div>`;
     }
