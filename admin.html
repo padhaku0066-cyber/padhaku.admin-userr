@@ -1401,11 +1401,16 @@ window.subjectAddStreamChapter = async function(streamIndex, subjectIndex) {
             if (!payload.title) { showToast('Title required.', 'error'); return; }
             const btn = modal.querySelector('#subjectResourceSave'); btn.disabled = true; btn.textContent = 'Saving...';
             try {
-                let result = resource?.id ? await supabaseClient.from('materials').update(payload).eq('id', resource.id) : await supabaseClient.from('materials').insert(payload).select();
-                if (result.error && /column .* does not exist|stream|download_url/i.test(result.error.message || '')) {
-                    const fallback = { ...payload }; delete fallback.stream; delete fallback.download_url;
-                    result = resource?.id ? await supabaseClient.from('materials').update(fallback).eq('id', resource.id) : await supabaseClient.from('materials').insert(fallback).select();
-                }
+                let result = resource?.id
+    ? await supabaseClient.from('materials').update(payload).eq('id', resource.id)
+    : await supabaseClient.from('materials').insert(payload).select();
+if (result.error && /download_url/i.test(result.error.message || '') && !/stream/i.test(result.error.message || '')) {
+    const fallback = { ...payload };
+    delete fallback.download_url;
+    result = resource?.id
+        ? await supabaseClient.from('materials').update(fallback).eq('id', resource.id)
+        : await supabaseClient.from('materials').insert(fallback).select();
+}
                 if (result.error) throw result.error;
                 modal.remove(); showToast(resource?.id ? 'Resource updated.' : 'Resource added.', 'success');
                 await refreshSubjectManager();
