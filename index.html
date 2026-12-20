@@ -206,8 +206,6 @@
         @media (max-width: 640px) { .pw-hero { padding: 2rem 0 3rem; } .pw-heading { font-size: 2rem; letter-spacing: -1px; } .pw-subheading { font-size: 1rem; } .pw-features { grid-template-columns: 1fr; } .pw-btn-primary, .pw-btn-secondary { width: 100%; justify-content: center; } .pw-cta-group { flex-direction: column; } .pw-hero-illustration { height: 340px; } .pw-hero-circle { width: 240px; height: 240px; } .pw-hero-circle-inner { font-size: 5rem; } .pw-grid { grid-template-columns: 1fr; } .pw-section-title { font-size: 1.75rem; } .pw-cta-card { padding: 2.5rem 1.25rem; border-radius: 18px; } .pw-cta-card h2 { font-size: 1.5rem; } }
         @media (prefers-reduced-motion: reduce) { .pw-hero-left, .pw-hero-circle-inner, .pw-float-card { animation: none !important; } .pw-tile, .pw-tile-icon, .pw-tile-arrow, .pw-btn-primary, .pw-btn-secondary { transition: none !important; } }
         .splash-screen { position: fixed; inset: 0; z-index: 9999; background: linear-gradient(135deg, #0a1929 0%, #102a43 40%, #1e4976 70%, #243b53 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem 2rem 2rem; animation: fadeIn 0.4s ease; }
-        .splash-title { font-size: 3rem; font-weight: 900; color: #ffffff; letter-spacing: -2px; margin-bottom: 0.5rem; text-align: center; }
-        .splash-title span { color: var(--gold-500); }
         .splash-subtitle { color: var(--navy-200); font-size: 1.1rem; margin-bottom: 3rem; text-align: center; }
         .splash-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; max-width: 800px; width: 100%; }
         .splash-card { background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.1); border-radius: 24px; padding: 3rem 2rem; text-align: center; cursor: pointer; transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1); backdrop-filter: blur(10px); position: relative; overflow: hidden; }
@@ -230,7 +228,7 @@
         .skill-hero h1 span { color: #60a5fa; }
         .skill-hero p { font-size: 1.15rem; color: #94a3b8; max-width: 600px; margin: 0 auto 2rem; }
         .skill-badge { display: inline-block; background: rgba(26,115,232,0.15); border: 1px solid rgba(26,115,232,0.4); color: #60a5fa; padding: 0.5rem 1.25rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px; margin-bottom: 1.5rem; }
-        @media (max-width: 640px) { .splash-screen { padding-top: 6rem; } .splash-logo { height: 80px; margin-bottom: 1.5rem; } .splash-title { font-size: 2rem; } .splash-cards { grid-template-columns: 1fr; gap: 1.25rem; } .splash-card { padding: 2rem 1.5rem; } .splash-card-icon { font-size: 3.5rem; } .splash-card-title { font-size: 1.35rem; } .skill-hero h1 { font-size: 2rem; } .skill-hero p { font-size: 1rem; } }
+        @media (max-width: 640px) { .splash-screen { padding-top: 6rem; } .splash-logo { height: 80px; margin-bottom: 1.5rem; } .splash-cards { grid-template-columns: 1fr; gap: 1.25rem; } .splash-card { padding: 2rem 1.5rem; } .splash-card-icon { font-size: 3.5rem; } .splash-card-title { font-size: 1.35rem; } .skill-hero h1 { font-size: 2rem; } .skill-hero p { font-size: 1rem; } }
         .logo-img { height: 42px; width: auto; object-fit: contain; border-radius: 6px; transition: transform 0.2s; }
         .logo-img:hover { transform: scale(1.02); }
         .watermark-bg { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 85vw; max-width: 700px; height: auto; opacity: 0.04; pointer-events: none; z-index: -1; filter: grayscale(100%) brightness(0.5) sepia(100%) hue-rotate(190deg) saturate(300%); mix-blend-mode: multiply; user-select: none; }
@@ -261,7 +259,7 @@
         @media (max-width: 768px) { .pw-nav-section { padding: 2.5rem 0 !important; } .pw-section-header { margin-bottom: 1.75rem !important; padding: 0 0.5rem; } .pw-section-title { font-size: 1.5rem !important; letter-spacing: -0.5px !important; } .pw-section-subtitle { font-size: 0.88rem !important; } .pw-grid { grid-template-columns: 1fr !important; gap: 0.7rem !important; padding: 0 0.5rem; } .pw-tile { padding: 1rem !important; border-radius: 16px !important; gap: 0.85rem !important; border-width: 1.5px !important; } .pw-tile:active { transform: scale(0.98); border-color: var(--pw-blue); background: #f8fbff; } .pw-tile-icon { width: 46px !important; height: 46px !important; font-size: 1.35rem !important; border-radius: 12px !important; flex-shrink: 0; } .pw-tile-label { font-size: 0.92rem !important; margin-bottom: 0.15rem !important; } .pw-tile-desc { font-size: 0.72rem !important; line-height: 1.35 !important; } .pw-tile-arrow { opacity: 1 !important; transform: translateX(0) !important; font-size: 1.1rem !important; } }
         @media (max-width: 768px) { .section { padding: 2rem 0 !important; } .section-title { font-size: 1.4rem !important; margin-bottom: 0.35rem !important; } .section-subtitle { font-size: 0.88rem !important; margin-bottom: 1.25rem !important; } .card-grid { grid-template-columns: 1fr !important; gap: 0.85rem !important; } .card { border-radius: 16px !important; } .card h3 { font-size: 1.05rem !important; } .card p { font-size: 0.85rem !important; } .card-icon { width: 42px !important; height: 42px !important; font-size: 1.3rem !important; border-radius: 12px !important; } .badge { font-size: 0.68rem !important; padding: 0.22rem 0.65rem !important; } .tabs { overflow-x: auto; flex-wrap: nowrap !important; padding-bottom: 0.5rem; margin-bottom: 1.25rem !important; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 0.4rem !important; } .tabs::-webkit-scrollbar { display: none; } .tab { white-space: nowrap; flex-shrink: 0; padding: 0.5rem 1rem !important; font-size: 0.82rem !important; border-radius: 999px !important; } .tab.active { box-shadow: 0 4px 12px rgba(16, 42, 67, 0.25); } .card .btn { padding: 0.5rem 0.85rem !important; font-size: 0.78rem !important; } }
         @media (max-width: 768px) { .pw-cta-card { padding: 2rem 1.25rem !important; border-radius: 20px !important; margin: 0 0.25rem; } .pw-cta-card h2 { font-size: 1.4rem !important; } .pw-cta-card p { font-size: 0.88rem !important; } .pw-cta-card .pw-btn-primary { padding: 12px 24px !important; font-size: 0.9rem !important; } }
-        @media (max-width: 768px) { .splash-screen { padding: 3rem 1.25rem 2rem !important; justify-content: center !important; } .splash-logo { height: 70px !important; margin-bottom: 1rem !important; border-radius: 14px; } .splash-title { font-size: 1.9rem !important; } .splash-subtitle { font-size: 0.95rem !important; margin-bottom: 2rem !important; } .splash-cards { grid-template-columns: 1fr !important; gap: 1rem !important; max-width: 400px !important; } .splash-card { padding: 1.75rem 1.25rem !important; border-radius: 20px !important; } .splash-card:active { transform: scale(0.98); border-color: var(--gold-500); background: rgba(255,255,255,0.08); } .splash-card-icon { font-size: 3rem !important; margin-bottom: 0.85rem !important; } .splash-card-title { font-size: 1.35rem !important; margin-bottom: 0.5rem !important; } .splash-card-desc { font-size: 0.85rem !important; line-height: 1.45 !important; } .splash-card-tag { margin-top: 1rem !important; font-size: 0.68rem !important; padding: 0.35rem 0.85rem !important; } }
+        @media (max-width: 768px) { .splash-screen { padding: 3rem 1.25rem 2rem !important; justify-content: center !important; } .splash-logo { height: 70px !important; margin-bottom: 1rem !important; border-radius: 14px; } .splash-subtitle { font-size: 0.95rem !important; margin-bottom: 2rem !important; } .splash-cards { grid-template-columns: 1fr !important; gap: 1rem !important; max-width: 400px !important; } .splash-card { padding: 1.75rem 1.25rem !important; border-radius: 20px !important; } .splash-card:active { transform: scale(0.98); border-color: var(--gold-500); background: rgba(255,255,255,0.08); } .splash-card-icon { font-size: 3rem !important; margin-bottom: 0.85rem !important; } .splash-card-title { font-size: 1.35rem !important; margin-bottom: 0.5rem !important; } .splash-card-desc { font-size: 0.85rem !important; line-height: 1.45 !important; } .splash-card-tag { margin-top: 1rem !important; font-size: 0.68rem !important; padding: 0.35rem 0.85rem !important; } }
         @media (max-width: 768px) { .skill-hero { padding: 2.5rem 0 !important; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; } .skill-hero-inner { padding: 0 1rem !important; } .skill-hero h1 { font-size: 1.85rem !important; letter-spacing: -0.8px !important; } .skill-hero p { font-size: 0.92rem !important; } .skill-badge { font-size: 0.68rem !important; padding: 0.4rem 0.9rem !important; } .skill-hero .pw-cta-group { flex-direction: column !important; width: 100%; max-width: 320px; margin: 0 auto; } }
         @media (max-width: 768px) { .modal { padding: 1.5rem !important; border-radius: 20px !important; max-height: 92vh !important; } .modal h2 { font-size: 1.3rem !important; } .form-input { padding: 0.85rem 1rem !important; font-size: 1rem !important; border-radius: 12px !important; } .form-group label { font-size: 0.88rem !important; } }
         @media (max-width: 768px) { .footer { padding: 2.25rem 0 1.5rem !important; margin-top: 2rem !important; } .footer h4 { font-size: 0.95rem !important; margin-bottom: 0.6rem !important; } .footer a { font-size: 0.85rem !important; margin-bottom: 0.4rem !important; } .footer p { font-size: 0.82rem !important; } }
@@ -490,14 +488,12 @@
             <div class="nav-right-actions" style="display:flex; align-items:center; gap:0.5rem;">
                 <div class="header-icons">
                     <button class="header-icon-btn" onclick="navigate('search')" title="Search">🔍</button>
-                    <button class="header-icon-btn" onclick="navigate('notices')" title="Notices">🔔<span class="dot"></span></button>
+                    <button class="header-icon-btn" onclick="navigate('notices')" title="Notices">🔔<span class="dot" id="noticeDot"></span></button>
                     <button class="header-profile-btn" onclick="currentUser ? navigate('profile') : openLogin('login')" title="Profile">👤</button>
                 </div>
                 <div class="nav-links" id="navLinks"></div>
-                <div class="nav-auth-wrap" id="navAuthArea"></div>
             </div>
         </div>
-        <div class="mobile-menu" id="mobileMenu"></div>
     </nav>
 
     <main id="mainContent" class="page-content"></main>
@@ -709,7 +705,6 @@
 
     function updateNavbar() {
         const navLinks = document.getElementById('navLinks');
-        const mobileMenu = document.getElementById('mobileMenu');
         if (currentMode === 'study') {
             navLinks.innerHTML = `
                 <a class="nav-link active" data-page="home" onclick="navigate('home')">Home</a>
@@ -719,27 +714,13 @@
                 <a class="nav-link" data-page="news" onclick="navigate('news')">News</a>
                 <a class="nav-link" data-page="current-affairs" onclick="navigate('current-affairs')">Current Affairs</a>
                 <a class="nav-link" data-page="study-materials" onclick="navigate('study-materials')">Additional Materials</a>
+                <a class="nav-link" data-page="videos" onclick="navigate('videos')">Video Lectures</a>
                 <a class="nav-link" data-page="tests" onclick="navigate('tests')">Tests & Quizzes</a>
                 <a class="nav-link" data-page="roadmaps" onclick="navigate('roadmaps')">Roadmaps</a>
                 <a class="nav-link" data-page="about-padhaku" onclick="navigate('about-padhaku')">About Padhaku</a>
                 <a class="nav-link" data-page="search" onclick="navigate('search')">🔍 Search</a>
                 <button class="login-btn" onclick="openLogin()">Student Login</button>
                 <button class="btn-switch" onclick="switchMode('skill')">🚀 Switch to Skill</button>
-            `;
-            mobileMenu.innerHTML = `
-                <a class="mobile-nav-link" onclick="navigate('home'); toggleMobileMenu()">Home</a>
-                <a class="mobile-nav-link" onclick="navigate('classes'); toggleMobileMenu()">Classes 1–10</a>
-                <a class="mobile-nav-link" onclick="navigate('classes11'); toggleMobileMenu()">Classes 11–12</a>
-                <a class="mobile-nav-link" onclick="navigate('exams'); toggleMobileMenu()">Competitive Exams</a>
-                <a class="mobile-nav-link" onclick="navigate('news'); toggleMobileMenu()">News</a>
-                <a class="mobile-nav-link" onclick="navigate('current-affairs'); toggleMobileMenu()">Current Affairs</a>
-                <a class="mobile-nav-link" onclick="navigate('study-materials'); toggleMobileMenu()">Additional Materials</a>
-                <a class="mobile-nav-link" onclick="navigate('tests'); toggleMobileMenu()">Tests & Quizzes</a>
-                <a class="mobile-nav-link" onclick="navigate('roadmaps'); toggleMobileMenu()">Roadmaps</a>
-                <a class="mobile-nav-link" onclick="navigate('about-padhaku'); toggleMobileMenu()">About Padhaku</a>
-                <a class="mobile-nav-link" onclick="navigate('search'); toggleMobileMenu()">🔍 Search</a>
-                <button class="login-btn" style="width:100%; margin-top:0.5rem;" onclick="openLogin(); toggleMobileMenu()">Student Login</button>
-                <button class="btn-switch" style="width:100%; margin-top:0.5rem;" onclick="switchMode('skill'); toggleMobileMenu()">🚀 Switch to Skill</button>
             `;
         } else {
             navLinks.innerHTML = `
@@ -751,16 +732,8 @@
                 <button class="login-btn" onclick="openLogin()">Student Login</button>
                 <button class="btn-switch skill-mode" onclick="switchMode('study')">📚 Switch to Study</button>
             `;
-            mobileMenu.innerHTML = `
-                <a class="mobile-nav-link" onclick="navigate('skill-home'); toggleMobileMenu()">Skill Home</a>
-                <a class="mobile-nav-link" onclick="navigate('skill-categories'); toggleMobileMenu()">Categories</a>
-                <a class="mobile-nav-link" onclick="navigate('skill-resources'); toggleMobileMenu()">Resources</a>
-                <a class="mobile-nav-link" onclick="navigate('about-skills'); toggleMobileMenu()">About Skills</a>
-                <a class="mobile-nav-link" onclick="navigate('search'); toggleMobileMenu()">🔍 Search</a>
-                <button class="login-btn" style="width:100%; margin-top:0.5rem;" onclick="openLogin(); toggleMobileMenu()">Student Login</button>
-                <button class="btn-switch skill-mode" style="width:100%; margin-top:0.5rem;" onclick="switchMode('study'); toggleMobileMenu()">📚 Switch to Study</button>
-            `;
         }
+        updateNoticeDot();
     }
 
     function updateFooter() {
@@ -778,6 +751,7 @@
                     </div>
                     <div><h4>Resources</h4>
                         <a onclick="navigate('study-materials')">Additional Materials</a>
+                        <a onclick="navigate('videos')">Video Lectures</a>
                         <a onclick="navigate('tests')">Tests & Quizzes</a>
                         <a onclick="navigate('news')">Education News</a>
                         <a onclick="navigate('current-affairs')">Current Affairs</a>
@@ -1014,6 +988,8 @@
 
     // ==================== NAVIGATION ====================
     function navigate(page, param = null, opts = {}) {
+        clearInterval(testTimer);
+        testTimer = null;
         const addToHistory = opts.addToHistory !== false;
         currentPage = page;
         window.scrollTo(0, 0);
@@ -1035,6 +1011,8 @@
             case 'exams': renderExams(mainContent); break;
             case 'exam-detail': renderExamDetail(mainContent, param); break;
             case 'study-materials': renderStudyMaterials(mainContent); break;
+            case 'videos': renderVideos(mainContent); break;
+            case 'downloads': renderDownloads(mainContent); break;
             case 'tests': renderTests(mainContent); break;
             case 'test-take': renderTestTake(mainContent, param); break;
             case 'news': renderNews(mainContent); break;
@@ -1057,8 +1035,8 @@
                 else renderHome(mainContent);
         }
         renderBottomNav();
+        updateNoticeDot();
     }
-    function toggleMobileMenu() { document.getElementById('mobileMenu').classList.toggle('open'); }
 
     // ==================== HELPERS ====================
     function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
@@ -1074,6 +1052,9 @@
     function openRoadmapToken(token) { const v = navValue(token); if (v !== null) navigate('roadmap-detail', v); }
     function viewResourceToken(token) { const v = navValue(token); if (v !== null) viewResource(v); }
     function saveResourceToken(token) { const v = navValue(token); if (v !== null) saveResource(v); }
+    function openClassToken(token) { const id = navValue(token); if (id === null) return; navigate('class-detail', id); }
+    function openTeamToken(token) { const id = navValue(token); if (id === null) return; navigate('team-detail', id); }
+    function openImageFullToken(token, title) { const url = navValue(token); if (url) openImageFull(url, title); }
     function normalizeAcademicValue(value) { return String(value ?? '').trim().replace(/\s+/g, ' ').toLowerCase(); }
     function resourceBelongsToClassSubject(resource, classData, subjectName, streamName = null) {
         const norm = normalizeAcademicValue;
@@ -1099,11 +1080,21 @@
     }
     function getSubjectName(s) { return typeof s === 'string' ? s : (s?.name || ''); }
 
-    // ==================== RENDER: HOME (Screenshot Style + Full Original Data) ====================
+    function updateNoticeDot() {
+        const dot = document.getElementById('noticeDot');
+        if (!dot) return;
+        if (!notices.length || localStorage.getItem('padhaku_notice_seen') === '1') {
+            dot.style.display = 'none';
+        } else {
+            dot.style.display = '';
+        }
+    }
+
+    // ==================== RENDER: HOME ====================
     function renderHome(container) {
         const navItems = [
             { page: 'study-materials', icon: '📖', label: 'Study Materials', desc: 'Notes & PDFs', color: '#1a73e8' },
-            { page: 'tests',           icon: '▶️', label: 'Video Lectures', desc: 'Concept videos', color: '#1a73e8' },
+            { page: 'videos',          icon: '▶️', label: 'Video Lectures', desc: 'Concept videos', color: '#1a73e8' },
             { page: 'tests',           icon: '📝', label: 'Chapter-wise Tests', desc: 'Practice tests', color: '#1a73e8' },
             { page: 'tests',           icon: '🎯', label: 'Practice Questions', desc: 'MCQs & PYQs', color: '#1a73e8' },
             { page: 'current-affairs', icon: '📰', label: 'Current Affairs', desc: 'Daily updates', color: '#1a73e8' },
@@ -1116,22 +1107,10 @@
                 <div class="app-feature-lbl">${esc(item.label)}</div>
             </div>`).join('');
 
-        const navCards = navItems.map(item => `
-            <div class="pw-tile" onclick="navigate('${item.page}')" title="${esc(item.label)}">
-                <div class="pw-tile-icon" style="background: ${item.color}15; color: ${item.color};">${item.icon}</div>
-                <div class="pw-tile-content">
-                    <div class="pw-tile-label">${esc(item.label)}</div>
-                    <div class="pw-tile-desc">${esc(item.desc)}</div>
-                </div>
-                <div class="pw-tile-arrow" style="color: ${item.color};">→</div>
-            </div>`).join('');
-
         const savedCount = savedResources.length;
-        const historyCount = testHistory.length;
 
         container.innerHTML = `
             <div class="app-home-wrap">
-                <!-- Screenshot-style Hero Banner -->
                 <div class="app-hero-banner">
                     <div class="app-hero-eyebrow">BBS PUBLIC SCHOOL'S</div>
                     <div class="app-hero-pill">DIGITAL LEARNING PLATFORM</div>
@@ -1144,10 +1123,8 @@
                     <div class="app-hero-dots"><span></span><span></span><span></span></div>
                 </div>
 
-                <!-- 6 Feature Tiles -->
                 <div class="app-feature-grid">${featureBoxes}</div>
 
-                <!-- Dark Navy Strip -->
                 <div class="app-dark-strip">
                     <div class="app-strip-item">
                         <span class="app-strip-ic">🏅</span>
@@ -1165,7 +1142,6 @@
                     </div>
                 </div>
 
-                <!-- Explore Courses -->
                 <div class="app-sec-head">
                     <div class="app-sec-title">📚 Explore Courses</div>
                     <div class="app-sec-more" onclick="navigate('classes')">View All →</div>
@@ -1197,7 +1173,6 @@
                     </div>
                 </div>
 
-                <!-- Quick Access -->
                 <div class="app-sec-head">
                     <div class="app-sec-title">⚡ Quick Access</div>
                 </div>
@@ -1205,11 +1180,10 @@
                     <div class="app-quick-box" onclick="navigate('classes')"><div class="app-quick-ic">📅</div><div class="app-quick-lbl">My Classes</div></div>
                     <div class="app-quick-box" onclick="navigate('study-materials')"><div class="app-quick-ic">📝</div><div class="app-quick-lbl">My Notes</div></div>
                     <div class="app-quick-box" onclick="navigate('profile')"><div class="app-quick-ic">🔖</div><div class="app-quick-lbl">Saved (${savedCount})</div></div>
-                    <div class="app-quick-box" onclick="navigate('study-materials')"><div class="app-quick-ic">⬇️</div><div class="app-quick-lbl">Downloads</div></div>
+                    <div class="app-quick-box" onclick="navigate('downloads')"><div class="app-quick-ic">⬇️</div><div class="app-quick-lbl">Downloads</div></div>
                     <div class="app-quick-box" onclick="navigate('dashboard')"><div class="app-quick-ic">📊</div><div class="app-quick-lbl">My Progress</div></div>
                 </div>
 
-                <!-- Original Full Data Sections (preserved 100%) -->
                 ${additionalResources.length ? `
                 <section class="section section-alt" style="padding:1.5rem 0 !important;">
                     <div class="container">
@@ -1250,15 +1224,6 @@
                 </section>` : ''}
             </div>
         `;
-    }
-
-    function goToSearchFromHero() {
-        const q = document.getElementById('heroSearchInput')?.value || '';
-        navigate('search');
-        setTimeout(() => {
-            const inp = document.getElementById('searchInput');
-            if (inp) { inp.value = q; if (q) performSearch(); }
-        }, 100);
     }
 
     function resourceCard(r) {
@@ -1329,7 +1294,6 @@
             </div>
         </div></section>`;
     }
-    function openClassToken(token) { const id = navValue(token); if (id === null) return; navigate('class-detail', id); }
     function renderClassDetail(container, classId) {
         const classData = classes.find(c => String(c.id) === String(classId));
         if (!classData) { container.innerHTML = '<div class="section"><div class="container"><p>Class not found.</p></div></div>'; return; }
@@ -1562,6 +1526,33 @@
         const filtered = type === 'all' ? additionalResources : additionalResources.filter(r => r.type === type);
         document.getElementById('materialsGrid').innerHTML = filtered.length > 0 ? filtered.map(r => resourceCard(r)).join('') : '<p>No additional materials found.</p>';
     }
+
+    // ==================== VIDEO LECTURES ====================
+    function renderVideos(container) {
+        const videos = resources.filter(r => r.type === 'Video' || r.youtube_url);
+        container.innerHTML = `<section class="section"><div class="container">
+            <button class="btn btn-navy" style="margin-bottom:1.5rem;" onclick="goBack()">← Back</button>
+            <h2 class="section-title">Video Lectures</h2>
+            <p class="section-subtitle">Concept videos for all classes and exams</p>
+            <div class="card-grid">
+                ${videos.length ? videos.map(r => resourceCard(r)).join('') : '<p style="color:var(--gray-500);">No videos available yet.</p>'}
+            </div>
+        </div></section>`;
+    }
+
+    // ==================== DOWNLOADS ====================
+    function renderDownloads(container) {
+        const downloadable = resources.filter(r => r.download_url);
+        container.innerHTML = `<section class="section"><div class="container">
+            <button class="btn btn-navy" style="margin-bottom:1.5rem;" onclick="goBack()">← Back</button>
+            <h2 class="section-title">Downloads</h2>
+            <p class="section-subtitle">All downloadable resources in one place</p>
+            <div class="card-grid">
+                ${downloadable.length ? downloadable.map(r => resourceCard(r)).join('') : '<p style="color:var(--gray-500);">No downloadable resources yet.</p>'}
+            </div>
+        </div></section>`;
+    }
+
     function openImageFull(url, title = 'Image') {
         const imageUrl = String(url || '').trim();
         if (!imageUrl) { showToast('Image not available.'); return; }
@@ -1607,6 +1598,7 @@
             }
         }
         recentlyViewed = [resource, ...recentlyViewed.filter(r => String(r.id) !== String(id))].slice(0, 10);
+        localStorage.setItem('padhaku_recent', JSON.stringify(recentlyViewed));
         const youtubeUrl = resource.youtube_url || (resource.type === 'Video' ? resource.url : '');
         if (resource.type === 'Video' || youtubeUrl) {
             const embedUrl = getYouTubeEmbedUrl(youtubeUrl);
@@ -1781,10 +1773,9 @@
                 ${leaderCard({ name: a.owner2_name || 'Divyansh Mishra', role: a.owner2_role || 'Co-Founder / Creator, PADHAKU', bio: a.owner2_bio, photo_url: a.owner2_photo_url, voice_url: a.owner2_voice_url, email: a.owner2_email, phone: a.owner2_phone, instagram_url: a.owner2_instagram_url, youtube_url: a.owner2_youtube_url }, true)}
             </div>
             ${team.length ? `<h2 class="section-title" style="margin-top:2.5rem;">Our Team</h2><div class="card-grid" style="margin-bottom:2rem;">${team.map(teamCard).join('')}</div>` : ''}
-            ${gallery.length ? `<h2 class="section-title" style="margin-top:2rem;">Padhaku Gallery</h2><div class="card-grid">${gallery.map((url,i) => `<div class="card" style="padding:.75rem;cursor:default;"><img src="${esc(url)}" alt="Padhaku gallery ${i+1}" onclick="openImageFull(${JSON.stringify(url)}, 'Padhaku Gallery ${i+1}')" style="width:100%;height:220px;object-fit:cover;border-radius:var(--radius-lg);cursor:pointer;" onerror="this.style.display='none'"></div>`).join('')}</div>` : ''}
+            ${gallery.length ? `<h2 class="section-title" style="margin-top:2rem;">Padhaku Gallery</h2><div class="card-grid">${gallery.map((url,i) => `<div class="card" style="padding:.75rem;cursor:default;"><img src="${esc(url)}" alt="Padhaku gallery ${i+1}" onclick="openImageFullToken('${navToken(url)}', 'Padhaku Gallery ${i+1}')" style="width:100%;height:220px;object-fit:cover;border-radius:var(--radius-lg);cursor:pointer;" onerror="this.style.display='none'"></div>`).join('')}</div>` : ''}
         </div></section>`;
     }
-    function openTeamToken(token) { const id = navValue(token); if (id === null) return; navigate('team-detail', id); }
     function renderTeamDetail(container, memberId) {
         const a = aboutPadhaku || {};
         const members = Array.isArray(a.team) ? a.team.filter(m => m && m.visible !== false) : [];
@@ -1814,7 +1805,7 @@
         setTimeout(() => document.getElementById('searchInput')?.focus(), 100);
     }
     function performSearch() {
-        const query = (document.getElementById('heroSearchInput')?.value || document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+        const query = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
         if (!query) { showToast('Enter a search term'); return; }
         const results = [];
         resources.forEach(r => { const text = `${r.title} ${r.class || ''} ${r.subject || ''} ${r.chapter || ''}`.toLowerCase(); if (text.includes(query)) results.push({ type: 'Resource', title: r.title, subtitle: `${r.type} • ${r.subject}`, action: `viewResourceToken('${navToken(r.id)}')` }); });
@@ -1887,10 +1878,10 @@
     }
     async function syncStudentSession(session) {
         currentUser = session?.user || null;
-        if (!currentUser) { studentProfile = null; updateNavbar(); updateSplashAuthButton(); updateDrawerUI(); return; }
+        if (!currentUser) { studentProfile = null; updateNavbar(); updateDrawerUI(); return; }
         const { data } = await supabaseClient.from('profile').select('*').eq('id', currentUser.id).maybeSingle();
         studentProfile = data || null;
-        updateNavbar(); updateSplashAuthButton(); updateDrawerUI();
+        updateNavbar(); updateDrawerUI();
         if (!isProfileComplete()) { document.getElementById('loginModal').classList.remove('hidden'); showStudentDetailsForm(); }
         else { closeLogin(); if (pendingResourceId) { const rid = pendingResourceId; pendingResourceId = null; viewResource(rid); } }
     }
@@ -1906,12 +1897,17 @@
         const { data, error } = await supabaseClient.from('profile').upsert(payload, { onConflict: 'id' }).select().single();
         if (error) { showToast('Save failed: ' + error.message); return; }
         studentProfile = data;
-        updateNavbar(); updateSplashAuthButton(); updateDrawerUI(); closeLogin();
+        updateNavbar(); updateDrawerUI(); closeLogin();
         showToast('Profile saved! Welcome to PADHAKU 🎉');
         if (pendingResourceId) { const rid = pendingResourceId; pendingResourceId = null; viewResource(rid); } else { navigate('dashboard'); }
     }
-    function updateSplashAuthButton() { const btn = document.getElementById('splashAuthBtn'); if (!btn) return; if (currentUser) { const name = (studentProfile?.full_name || currentUser.user_metadata?.full_name || 'Account').split(' ')[0]; btn.textContent = `👤 ${name}`; btn.onclick = () => { chooseMode('study'); navigate('dashboard'); }; } else { btn.textContent = 'Sign Up / Login'; btn.onclick = () => openLogin('signup'); } }
-    async function logout() { if (supabaseClient) await supabaseClient.auth.signOut(); currentUser = null; studentProfile = null; updateNavbar(); updateSplashAuthButton(); updateDrawerUI(); closeDrawer(); navigate('home'); showToast('Logged out'); }
+    async function logout() {
+        if (supabaseClient) await supabaseClient.auth.signOut();
+        currentUser = null; studentProfile = null;
+        updateNavbar(); updateDrawerUI(); closeDrawer();
+        navigate(currentMode === 'skill' ? 'skill-home' : 'home');
+        showToast('Logged out');
+    }
 
     // ==================== DASHBOARD ====================
     function renderDashboard(container) {
@@ -1938,6 +1934,7 @@
     function formatDate(d) { if (!d) return ''; try { const dt = new Date(d); if (isNaN(dt.getTime())) return String(d); return dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return String(d); } }
     function renderNotices(container) {
         localStorage.setItem('padhaku_notice_seen', '1');
+        updateNoticeDot();
         const list = notices.length ? notices.map(n => `<div class="notice-item"><div class="notice-icon">📢</div><div class="notice-body"><div class="notice-title">${esc(n.title)} ${n.priority === 'high' ? '<span class="notice-badge">Important</span>' : ''}</div><div class="notice-desc">${esc(n.description)}</div><div class="notice-meta"><span>📅 ${esc(formatDate(n.date))}</span></div></div></div>`).join('') : `<div class="card" style="text-align:center; padding:2.5rem;"><div style="font-size:3rem; margin-bottom:.5rem;">📭</div><h3>No notices yet</h3><p>Important notices will appear here when published.</p></div>`;
         container.innerHTML = `<section class="section"><div class="container" style="max-width:800px;"><button class="btn btn-navy" style="margin-bottom:1rem;" onclick="goBack()">← Back</button><h2 class="section-title">Important Notices</h2><p class="section-subtitle">Stay updated with important notices from PADHAKU.</p><div>${list}</div></div></section>`;
     }
@@ -1976,12 +1973,22 @@
                     <button class="btn btn-outline" style="flex:1; min-width:180px; color:var(--navy-700); border-color:var(--navy-200);" onclick="logout()">🚪 Logout</button>
                 </div>
             </div>
+            ${savedResources.length ? `<h3 style="margin:1.5rem 0 0.75rem;">🔖 Saved Resources</h3><div class="card-grid">${savedResources.map(r => resourceCard(r)).join('')}</div>` : ''}
         </div></section>`;
     }
 
     // ==================== DRAWER ====================
-    function openDrawer() { document.getElementById('drawerBackdrop').classList.add('open'); document.getElementById('sideDrawer').classList.add('open'); updateDrawerUI(); }
-    function closeDrawer() { document.getElementById('drawerBackdrop').classList.remove('open'); document.getElementById('sideDrawer').classList.remove('open'); }
+    function openDrawer() {
+        document.getElementById('drawerBackdrop').classList.add('open');
+        document.getElementById('sideDrawer').classList.add('open');
+        document.body.style.overflow = 'hidden';
+        updateDrawerUI();
+    }
+    function closeDrawer() {
+        document.getElementById('drawerBackdrop').classList.remove('open');
+        document.getElementById('sideDrawer').classList.remove('open');
+        document.body.style.overflow = '';
+    }
     function drawerItem(icon, label, onclick, danger = false) { return `<button class="drawer-item${danger ? ' danger' : ''}" onclick="${onclick}"><span class="di-icon">${icon}</span><span>${label}</span></button>`; }
     function updateDrawerUI() {
         const avatarEl = document.getElementById('drawerAvatar'), nameEl = document.getElementById('drawerUserName'), subEl = document.getElementById('drawerUserSub'), scrollEl = document.getElementById('drawerScroll');
@@ -2000,7 +2007,9 @@
         items.push(drawerItem('📰', 'Current Affairs', `navigate('current-affairs'); closeDrawer()`));
         items.push(drawerItem('🗺️', 'Roadmaps', `navigate('roadmaps'); closeDrawer()`));
         items.push(drawerItem('✍️', 'Tests & Quizzes', `navigate('tests'); closeDrawer()`));
+        items.push(drawerItem('▶️', 'Video Lectures', `navigate('videos'); closeDrawer()`));
         items.push(drawerItem('📚', 'Additional Materials', `navigate('study-materials'); closeDrawer()`));
+        items.push(drawerItem('⬇️', 'Downloads', `navigate('downloads'); closeDrawer()`));
         items.push(drawerItem('📢', 'Education News', `navigate('news'); closeDrawer()`));
         items.push(`<div class="drawer-divider"></div>`);
         items.push(`<div class="drawer-section-label">Student</div>`);
@@ -2021,7 +2030,7 @@
         scrollEl.innerHTML = items.join('');
     }
 
-    // ==================== BOTTOM NAV (Screenshot Style: Home | Courses | Learn ▶ | Schedule | Profile) ====================
+    // ==================== BOTTOM NAV ====================
     function renderBottomNav() {
         const nav = document.getElementById('studentBottomNav');
         if (!nav) return;
@@ -2032,7 +2041,7 @@
             <button class="bn-item ${currentPage === 'classes' || currentPage === 'classes11' || currentPage === 'exams' ? 'active' : ''}" onclick="navigate('classes')">
                 <span class="bn-icon">📚</span><span>Courses</span>
             </button>
-            <button class="bn-item bn-center" onclick="navigate('tests')">
+            <button class="bn-item bn-center" onclick="navigate('videos')">
                 <span class="bn-play-circle">▶</span>
                 <span class="bn-center-lbl">Learn</span>
             </button>
@@ -2048,12 +2057,12 @@
     // ==================== SKILL PAGES ====================
     function renderSkillHome(container) {
         const categories = skillCategories.slice(0, 4);
-        const resources = skillResources.slice(0, 6);
+        const skillRes = skillResources.slice(0, 6);
         const categoryCards = categories.map(c => { const actualCount = skillResources.filter(r => String(r.category_id) === String(c.id)).length; return `<div class="card" onclick="navigate('skill-resources', '${esc(c.id)}')" style="text-align:center;cursor:pointer;">${c.image_url ? `<img src="${esc(c.image_url)}" style="width:100%;height:120px;object-fit:cover;border-radius:var(--radius-lg);margin-bottom:1rem;">` : `<div class="card-icon" style="margin:0 auto 1rem; font-size:2rem; background:${c.color}15; color:${c.color};">${esc(c.icon || '📁')}</div>`}<h3>${esc(c.name)}</h3><p>${esc(c.description)}</p><span class="badge badge-gold">${actualCount} Resources</span></div>`; }).join('');
-        const resourceCards = resources.map(r => `<div class="card" onclick="${r.resource_url ? `window.open('${esc(r.resource_url)}','_blank','noopener')` : (r.youtube_url ? `window.open('${esc(r.youtube_url)}','_blank','noopener')` : '')}">${r.thumbnail_url ? `<img src="${esc(r.thumbnail_url)}" style="width:100%;height:150px;object-fit:cover;border-radius:var(--radius-lg);margin-bottom:0.75rem;">` : ''}<span class="badge badge-gold">${esc(r.type || 'Resource')}</span><h3 style="margin-top:0.75rem;font-size:1.1rem;">${esc(r.title)}</h3><p style="font-size:0.875rem;">${esc(r.description)}</p></div>`).join('');
+        const resourceCards = skillRes.map(r => `<div class="card" onclick="${r.resource_url ? `window.open('${esc(r.resource_url)}','_blank','noopener')` : (r.youtube_url ? `window.open('${esc(r.youtube_url)}','_blank','noopener')` : '')}">${r.thumbnail_url ? `<img src="${esc(r.thumbnail_url)}" style="width:100%;height:150px;object-fit:cover;border-radius:var(--radius-lg);margin-bottom:0.75rem;">` : ''}<span class="badge badge-gold">${esc(r.type || 'Resource')}</span><h3 style="margin-top:0.75rem;font-size:1.1rem;">${esc(r.title)}</h3><p style="font-size:0.875rem;">${esc(r.description)}</p></div>`).join('');
         container.innerHTML = `<section class="skill-hero"><div class="skill-hero-inner"><div class="skill-badge">🚀 SKILL LEARNING MODE</div><h1>Upgrade Your <span>Skills</span></h1><p>Learn coding, design, marketing, data science and other practical skills to grow in your career.</p><div class="pw-cta-group" style="justify-content:center;"><button class="pw-btn-primary" onclick="navigate('skill-categories')">Explore Categories →</button><button class="pw-btn-secondary" onclick="navigate('skill-resources')" style="background:transparent;color:#60a5fa;border-color:#60a5fa;">Browse Resources</button></div></div></section>
         <section class="section"><div class="container"><div class="pw-section-header"><h2 class="pw-section-title">Skill <span class="pw-highlight">Categories</span></h2><p class="pw-section-subtitle">Choose a skill category to start learning</p></div><div class="card-grid">${categoryCards || '<p style="color:var(--gray-500);">No categories yet.</p>'}</div></div></section>
-        ${resources.length ? `<section class="section section-alt"><div class="container"><div class="pw-section-header"><h2 class="pw-section-title">Latest <span class="pw-highlight">Resources</span></h2></div><div class="card-grid">${resourceCards}</div></div></section>` : ''}`;
+        ${skillRes.length ? `<section class="section section-alt"><div class="container"><div class="pw-section-header"><h2 class="pw-section-title">Latest <span class="pw-highlight">Resources</span></h2></div><div class="card-grid">${resourceCards}</div></div></section>` : ''}`;
     }
     function renderSkillCategories(container) {
         const categoryCards = skillCategories.map(c => { const actualCount = skillResources.filter(r => String(r.category_id) === String(c.id)).length; return `<div class="card" onclick="navigate('skill-resources', '${esc(c.id)}')" style="cursor:pointer;"><div class="card-icon" style="font-size:2rem; background:${c.color || '#1a73e8'}15; color:${c.color || '#1a73e8'};">${esc(c.icon || '📁')}</div><h3>${esc(c.name)}</h3><p>${esc(c.description)}</p><span class="badge badge-gold">${actualCount} Resources</span></div>`; }).join('');
@@ -2070,9 +2079,13 @@
     function filterSkillResources(type, btn) {
         document.querySelectorAll('#skillResourceFilters .tab').forEach(t => t.classList.remove('active'));
         btn.classList.add('active');
-        const categoryResources = activeSkillCategoryId !== null && activeSkillCategoryId !== undefined ? skillResources.filter(r => String(r.category_id) === String(activeSkillCategoryId)) : skillResources;
+        const categoryResources = activeSkillCategoryId !== null && activeSkillCategoryId !== undefined
+            ? skillResources.filter(r => String(r.category_id) === String(activeSkillCategoryId))
+            : skillResources;
         const filtered = type === 'All' ? categoryResources : categoryResources.filter(r => (r.type || '').toLowerCase() === type.toLowerCase());
-        document.getElementById('skillResourcesGrid').innerHTML = filtered.length > 0 ? filtered.map(r => `<div class="card"><span class="badge badge-gold">${esc(r.type || 'Resource')}</span><h3 style="margin-top:0.75rem;font-size:1.1rem;">${esc(r.title)}</h3><p>${esc(r.description)}</p></div>`).join('') : '<p style="color:var(--gray-500);">No resources found.</p>';
+        document.getElementById('skillResourcesGrid').innerHTML = filtered.length > 0
+            ? filtered.map(r => `<div class="card"><span class="badge badge-gold">${esc(r.type || 'Resource')}</span><h3 style="margin-top:0.75rem;font-size:1.1rem;">${esc(r.title)}</h3><p style="font-size:0.875rem;">${esc(r.description)}</p><div style="display:flex;gap:0.4rem;margin-top:0.5rem;flex-wrap:wrap;">${r.resource_url ? `<a class="btn btn-gold" style="padding:0.4rem 0.9rem;font-size:0.8rem;flex:1;" href="${esc(r.resource_url)}" target="_blank" rel="noopener noreferrer">Open</a>` : ''}${r.youtube_url ? `<a class="btn btn-navy" style="padding:0.4rem 0.9rem;font-size:0.8rem;flex:1;" href="${esc(r.youtube_url)}" target="_blank" rel="noopener noreferrer">▶ Watch</a>` : ''}</div></div>`).join('')
+            : '<p style="color:var(--gray-500);">No resources found.</p>';
     }
     function renderAboutSkills(container) {
         container.innerHTML = `<section class="section"><div class="container"><button class="btn btn-navy" style="margin-bottom:1.5rem;" onclick="goBack()">← Back</button><h2 class="section-title">About Skill Learning</h2><div class="card" style="cursor:default;"><p style="font-size:1.05rem; line-height:1.7;">PADHAKU Skills is our dedicated learning space for practical, career-oriented skills.</p></div></div></section>`;
@@ -2117,6 +2130,9 @@
             document.getElementById('navbar').classList.remove('hidden');
             document.getElementById('footer').classList.remove('hidden');
             applyMode(savedMode);
+            if (history.state && history.state.page) {
+                navigate(history.state.page, history.state.param, { addToHistory: false });
+            }
         } else {
             document.getElementById('splashScreen').classList.remove('hidden');
             document.getElementById('navbar').classList.add('hidden');
@@ -2124,6 +2140,7 @@
             replaceHistory('home', null);
         }
         renderBottomNav();
+        updateNoticeDot();
     }
 
     initializeApp();
