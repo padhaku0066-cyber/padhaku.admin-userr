@@ -447,6 +447,103 @@
         .profile-stat-box { background: var(--navy-50); border-radius: 14px; padding: 0.85rem 0.5rem; text-align: center; }
         .profile-stat-box .ps-num { font-size: 1.35rem; font-weight: 900; color: var(--pw-blue); line-height: 1; }
         .profile-stat-box .ps-label { font-size: 0.7rem; color: var(--gray-500); font-weight: 600; margin-top: 4px; }
+        /* ============ FIX: MOBILE NAVBAR CLIPPING / ICONS HIDE ISSUE ============ */
+@media (max-width: 1024px) {
+    .navbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.35rem;
+        overflow: visible;
+    }
+    .logo {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        gap: 6px !important;
+    }
+    .logo > div:first-of-type {
+        min-width: 0;
+        overflow: hidden;
+    }
+    .logo span:first-of-type {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 1.1rem !important;
+    }
+    .bbs-header-sub {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 0.58rem !important;
+    }
+    .header-divider {
+        height: 22px;
+        margin: 0 4px;
+        flex-shrink: 0;
+    }
+    .bbs-header-tag {
+        font-size: 0.55rem !important;
+        max-width: 62px;
+        flex-shrink: 0;
+    }
+    .nav-right-actions {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+    }
+    .header-icons {
+        flex-shrink: 0;
+        gap: 4px !important;
+        margin-left: 0 !important;
+    }
+    .header-icon-btn,
+    .header-profile-btn {
+        width: 32px !important;
+        height: 32px !important;
+        flex-shrink: 0;
+    }
+    .nav-links,
+    .nav-auth-wrap,
+    .login-btn,
+    .btn-switch {
+        display: none !important;
+    }
+}
+
+/* Chhote mobile screens (≤640px) par extra tagline/divider hide karo taaki icons poore dikhein */
+@media (max-width: 640px) {
+    .header-divider,
+    .bbs-header-tag {
+        display: none !important;
+    }
+    .logo-img {
+        height: 32px !important;
+    }
+    .logo span:first-of-type {
+        font-size: 1.05rem !important;
+    }
+    .bbs-header-sub {
+        font-size: 0.55rem !important;
+    }
+    .header-icons {
+        gap: 2px !important;
+    }
+    .header-icon-btn,
+    .header-profile-btn {
+        width: 30px !important;
+        height: 30px !important;
+        font-size: 1rem !important;
+    }
+}
+
+/* Bahut chhote screens (≤380px) par BBS subtitle bhi hide karo */
+@media (max-width: 380px) {
+    .bbs-header-sub {
+        display: none !important;
+    }
+}
     </style>
 </head>
 <body>
