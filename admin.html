@@ -1709,76 +1709,147 @@ if (result.error && /download_url/i.test(result.error.message || '') && !/stream
         } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
     }
 
-    // ==================== ROADMAPS ====================
+        // ==================== ROADMAPS (PDF VERSION) ====================
     async function renderRoadmaps(container) {
         container.innerHTML = '<div style="text-align:center;padding:3rem;"><div class="loading-spinner"></div></div>';
         try {
             const { data: roadmaps, error } = await supabaseClient.from('roadmaps').select('*').order('created_at', { ascending: false });
             if (error) throw error;
-            container.innerHTML = `<div class="card"><div class="card-header"><h2 class="card-title">Roadmaps (${roadmaps?.length || 0})</h2><button class="btn btn-gold" onclick="showRoadmapForm()">+ Add Roadmap</button></div><div class="table-container"><table><thead><tr><th>Name</th><th>Duration</th><th>Difficulty</th><th>Status</th><th>Actions</th></tr></thead><tbody>${roadmaps?.length ? roadmaps.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.duration || '-')}</td><td>${esc(r.difficulty || '-')}</td><td><span class="badge ${r.published ? 'badge-published' : 'badge-draft'}">${r.published ? 'Published' : 'Draft'}</span></td><td><button class="btn btn-primary btn-sm" onclick="showRoadmapForm('${r.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteRoadmap('${r.id}')">Delete</button></td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;">No roadmaps</td></tr>'}</tbody></table></div></div>`;
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Roadmaps (${roadmaps?.length || 0})</h2>
+                        <button class="btn btn-gold" onclick="showRoadmapForm()">+ Add Roadmap</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>Cover</th><th>Name</th><th>Duration</th><th>Difficulty</th><th>PDF</th><th>Status</th><th>Actions</th></tr></thead>
+                            <tbody>
+                                ${roadmaps?.length ? roadmaps.map(r => `
+                                    <tr>
+                                        <td>${r.diagram_url ? `<img src="${esc(r.diagram_url)}" style="width:50px;height:50px;object-fit:cover;border-radius:8px;">` : '—'}</td>
+                                        <td>${esc(r.name)}</td>
+                                        <td>${esc(r.duration || '-')}</td>
+                                        <td>${esc(r.difficulty || '-')}</td>
+                                        <td>${r.pdf_url ? `<a href="${esc(r.pdf_url)}" target="_blank" class="btn btn-outline btn-sm">📄 View</a>` : '—'}</td>
+                                        <td><span class="badge ${r.published ? 'badge-published' : 'badge-draft'}">${r.published ? 'Published' : 'Draft'}</span></td>
+                                        <td>
+                                            <button class="btn btn-primary btn-sm" onclick="showRoadmapForm('${r.id}')">Edit</button>
+                                            <button class="btn btn-danger btn-sm" onclick="deleteRoadmap('${r.id}')">Delete</button>
+                                        </td>
+                                    </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;">No roadmaps</td></tr>'}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>`;
         } catch (e) { container.innerHTML = `<p style="color:var(--red-500);">Error: ${esc(friendlyError(e))}</p>`; }
     }
+
     function showRoadmapForm(id = null) {
         const modal = document.createElement('div'); modal.className = 'modal-overlay';
-        modal.innerHTML = `<div class="modal" style="max-width:750px;"><button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button><h2 style="margin-bottom:1rem;">${id ? 'Edit' : 'Add'} Roadmap</h2><div id="roadmapFormContent"><div style="text-align:center;padding:2rem;"><div class="loading-spinner"></div></div></div><div style="display:flex;gap:0.5rem;margin-top:1.5rem;"><button class="btn btn-primary" onclick="saveRoadmap('${id || ''}')">Save Roadmap</button><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button></div></div>`;
+        modal.innerHTML = `<div class="modal" style="max-width:650px;"><button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button><h2 style="margin-bottom:1rem;">${id ? 'Edit' : 'Add'} Roadmap</h2><div id="roadmapFormContent"><div style="text-align:center;padding:2rem;"><div class="loading-spinner"></div></div></div><div style="display:flex;gap:0.5rem;margin-top:1.5rem;"><button class="btn btn-primary" onclick="saveRoadmap('${id || ''}')">Save Roadmap</button><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button></div></div>`;
         document.getElementById('modalContainer').appendChild(modal);
-        if (id) loadRoadmapForEdit(id); else { document.getElementById('roadmapFormContent').innerHTML = roadmapFormHTML(); window._steps = []; addStep(); }
+        if (id) loadRoadmapForEdit(id); else document.getElementById('roadmapFormContent').innerHTML = roadmapFormHTML();
     }
+
     async function loadRoadmapForEdit(id) {
         try {
             const { data: roadmap, error } = await supabaseClient.from('roadmaps').select('*').eq('id', id).single();
             if (error) throw error;
             document.getElementById('roadmapFormContent').innerHTML = roadmapFormHTML(roadmap);
-            const { data: steps } = await supabaseClient.from('roadmap_steps').select('*').eq('roadmap_id', id).order('step_order');
-            window._steps = (steps || []).map(s => ({ month: s.month || '', title: s.title || '', subjects: s.subjects || [], topics: s.topics || [] }));
-            renderStepList();
-        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
-    }
-    function roadmapFormHTML(r = null) {
-        return `<div class="form-group"><label>Roadmap Name *</label><input class="form-input" id="rmName" value="${esc(r?.name)}" placeholder="e.g. JEE Main Roadmap"></div><div class="form-group"><label>Description</label><textarea class="form-input" id="rmDescription" rows="3">${esc(r?.description)}</textarea></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;"><div class="form-group"><label>Duration</label><input class="form-input" id="rmDuration" value="${esc(r?.duration)}" placeholder="e.g. 6 Months"></div><div class="form-group"><label>Difficulty</label><select class="form-input" id="rmDifficulty">${['Easy','Medium','Hard'].map(d => `<option ${r?.difficulty === d ? 'selected' : ''}>${d}</option>`).join('')}</select></div></div><div class="form-group"><label style="display:flex;align-items:center;gap:.5rem;"><input type="checkbox" id="rmPublished" ${r?.published !== false ? 'checked' : ''}> Published</label></div><hr style="margin:1rem 0;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;"><h3>Steps / Phases</h3><button class="btn btn-gold btn-sm" type="button" onclick="addStep()">+ Add Step</button></div><div id="stepsList"></div>`;
-    }
-    window._steps = [];
-    window.addStep = function() { window._steps.push({ month: '', title: '', subjects: [], topics: [] }); renderStepList(); };
-    window.removeStep = function(i) { window._steps.splice(i, 1); renderStepList(); };
-    window.updateStep = function(i, field, val) { if (field === 'subjects' || field === 'topics') window._steps[i][field] = val.split(',').map(s => s.trim()).filter(Boolean); else window._steps[i][field] = val; };
-    function renderStepList() {
-        const el = document.getElementById('stepsList'); if (!el) return;
-        el.innerHTML = window._steps.map((s, i) => `
-            <div style="border:1px solid var(--navy-100);border-radius:10px;padding:.85rem;margin-bottom:.75rem;background:var(--gray-50);">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;"><strong>Step ${i + 1}</strong><button class="btn btn-danger btn-sm" type="button" onclick="removeStep(${i})">Remove</button></div>
-                <div style="display:grid;grid-template-columns:1fr 2fr;gap:.5rem;">
-                    <input class="form-input" placeholder="Month" value="${esc(s.month)}" oninput="updateStep(${i}, 'month', this.value)">
-                    <input class="form-input" placeholder="Step Title" value="${esc(s.title)}" oninput="updateStep(${i}, 'title', this.value)">
-                </div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.5rem;">
-                    <input class="form-input" placeholder="Subjects (comma separated)" value="${esc((s.subjects || []).join(', '))}" oninput="updateStep(${i}, 'subjects', this.value)">
-                    <input class="form-input" placeholder="Topics (comma separated)" value="${esc((s.topics || []).join(', '))}" oninput="updateStep(${i}, 'topics', this.value)">
-                </div>
-            </div>`).join('');
-    }
-    async function saveRoadmap(id) {
-        const name = document.getElementById('rmName').value.trim(); if (!name) { showToast('Name required', 'error'); return; }
-        const payload = { name, description: document.getElementById('rmDescription').value.trim(), duration: document.getElementById('rmDuration').value.trim(), difficulty: document.getElementById('rmDifficulty').value, published: document.getElementById('rmPublished').checked };
-        try {
-            let roadmapId = id;
-            if (id) { const { error } = await supabaseClient.from('roadmaps').update(payload).eq('id', id); if (error) throw error; await supabaseClient.from('roadmap_steps').delete().eq('roadmap_id', id); }
-            else { const { data, error } = await supabaseClient.from('roadmaps').insert(payload).select().single(); if (error) throw error; roadmapId = data.id; }
-            if (window._steps.length) {
-                const stepsPayload = window._steps.filter(s => s.title.trim()).map((s, i) => ({ roadmap_id: roadmapId, month: s.month, title: s.title, subjects: s.subjects, topics: s.topics, step_order: i }));
-                const { error: se } = await supabaseClient.from('roadmap_steps').insert(stepsPayload); if (se) throw se;
-            }
-            document.querySelector('.modal-overlay')?.remove(); showToast('Roadmap saved!', 'success'); switchPage('roadmaps');
-        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
-    }
-    async function deleteRoadmap(id) {
-        if (!confirm('Delete this roadmap?')) return;
-        try {
-            await supabaseClient.from('roadmap_steps').delete().eq('roadmap_id', id);
-            const { error } = await supabaseClient.from('roadmaps').delete().eq('id', id); if (error) throw error;
-            showToast('Deleted', 'success'); switchPage('roadmaps');
         } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
     }
 
+    function roadmapFormHTML(r = null) {
+        return `
+            <div class="form-group"><label>Roadmap Name *</label><input class="form-input" id="rmName" value="${esc(r?.name)}" placeholder="e.g. JEE Main Roadmap"></div>
+            <div class="form-group"><label>Description</label><textarea class="form-input" id="rmDescription" rows="3">${esc(r?.description)}</textarea></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+                <div class="form-group"><label>Duration</label><input class="form-input" id="rmDuration" value="${esc(r?.duration)}" placeholder="e.g. 6 Months"></div>
+                <div class="form-group"><label>Difficulty</label><select class="form-input" id="rmDifficulty">${['Easy','Medium','Hard'].map(d => `<option ${r?.difficulty === d ? 'selected' : ''}>${d}</option>`).join('')}</select></div>
+            </div>
+
+            ${adminImageField({label:'Cover / Thumbnail Image (optional)', inputId:'rmDiagramUrl', value:r?.diagram_url, folder:'roadmaps/covers', previewId:'rmDiagramPreview'})}
+
+            <!-- PDF UPLOAD FIELD -->
+            <div class="form-group">
+                <label>Roadmap PDF *</label>
+                <div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;">
+                    <input type="url" class="form-input" id="rmPdfUrl" value="${esc(r?.pdf_url || '')}" placeholder="PDF URL (ya neeche se upload karo)">
+                    <label class="btn btn-outline" style="cursor:pointer;white-space:nowrap;">📄 Upload PDF
+                        <input type="file" accept="application/pdf" style="display:none;" onchange="handleRoadmapPdfUpload(this, 'rmPdfUrl')">
+                    </label>
+                </div>
+                <p id="rmPdfStatus" style="font-size:.8rem;color:var(--gray-500);margin-top:.4rem;">${r?.pdf_url ? '✅ PDF attached' : 'No PDF uploaded yet'}</p>
+            </div>
+
+            <div class="form-group"><label style="display:flex;align-items:center;gap:.5rem;"><input type="checkbox" id="rmPublished" ${r?.published !== false ? 'checked' : ''}> Published</label></div>`;
+    }
+
+    // PDF upload helper
+    window.handleRoadmapPdfUpload = async function(input, targetInputId) {
+        const file = input?.files?.[0]; if (!file) return;
+        if (file.type !== 'application/pdf') { showToast('Sirf PDF file allowed hai.', 'error'); input.value = ''; return; }
+        if (file.size > 20 * 1024 * 1024) { showToast('PDF 20 MB se chhota hona chahiye.', 'error'); input.value = ''; return; }
+        const target = document.getElementById(targetInputId);
+        const status = document.getElementById('rmPdfStatus');
+        try {
+            if (status) status.textContent = '⏳ Uploading PDF...';
+            const safeName = mediaSafeName(file.name || 'roadmap.pdf');
+            const uuid = (crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+            const path = `roadmaps/pdfs/${Date.now()}-${uuid}-${safeName}`;
+            const { error } = await supabaseClient.storage.from(SITE_MEDIA_BUCKET).upload(path, file, { cacheControl: '3600', upsert: false });
+            if (error) throw error;
+            const { data } = supabaseClient.storage.from(SITE_MEDIA_BUCKET).getPublicUrl(path);
+            if (!data?.publicUrl) throw new Error('Public URL nahi mila.');
+            target.value = data.publicUrl;
+            if (status) status.textContent = '✅ PDF uploaded!';
+            showToast('PDF uploaded ✓', 'success');
+        } catch (e) {
+            if (status) status.textContent = '❌ Upload failed';
+            showToast('Upload failed: ' + friendlyError(e), 'error');
+        } finally { input.value = ''; }
+    };
+
+    async function saveRoadmap(id) {
+        const name = document.getElementById('rmName').value.trim();
+        const pdf_url = document.getElementById('rmPdfUrl').value.trim();
+        if (!name) { showToast('Name required', 'error'); return; }
+        if (!pdf_url) { showToast('Roadmap PDF upload karna zaroori hai.', 'error'); return; }
+        const payload = {
+            name,
+            description: document.getElementById('rmDescription').value.trim(),
+            duration: document.getElementById('rmDuration').value.trim(),
+            difficulty: document.getElementById('rmDifficulty').value,
+            diagram_url: document.getElementById('rmDiagramUrl').value.trim(),
+            pdf_url,
+            published: document.getElementById('rmPublished').checked
+        };
+        try {
+            let result = id
+                ? await supabaseClient.from('roadmaps').update(payload).eq('id', id)
+                : await supabaseClient.from('roadmaps').insert(payload).select();
+            if (result.error && /pdf_url/i.test(result.error.message || '')) {
+                throw new Error('roadmaps table mein "pdf_url" column missing hai. Supabase SQL Editor mein chalao: ALTER TABLE roadmaps ADD COLUMN pdf_url text;');
+            }
+            if (result.error) throw result.error;
+            document.querySelector('.modal-overlay')?.remove();
+            showToast('Roadmap saved!', 'success');
+            switchPage('roadmaps');
+        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
+
+    async function deleteRoadmap(id) {
+        if (!confirm('Delete this roadmap?')) return;
+        try {
+            // agar purane steps hain toh delete karo (safe)
+            await supabaseClient.from('roadmap_steps').delete().eq('roadmap_id', id).then(() => {});
+            const { error } = await supabaseClient.from('roadmaps').delete().eq('id', id);
+            if (error) throw error;
+            showToast('Deleted', 'success');
+            switchPage('roadmaps');
+        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+    }
     // ==================== SKILL CATEGORIES ====================
     async function renderSkillCategoriesAdmin(container) {
         container.innerHTML = '<div style="text-align:center;padding:3rem;"><div class="loading-spinner"></div></div>';
