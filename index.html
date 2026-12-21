@@ -1093,6 +1093,15 @@
                     streams11.push({ classId: String(number), className: `Class ${number}`, name: stream.name, subjects: (stream.subjects || []).map(x => typeof x === 'string' ? { name: x, chapters: [] } : x) });
                 }));
             }
+                        if (!streams11.length) {
+                [11, 12].forEach(number => {
+                    streams11.push(
+                        { classId: String(number), className: `Class ${number}`, name: 'Science', subjects: ['Physics', 'Chemistry', 'Mathematics', 'Biology', 'English'].map(s => ({ name: s, chapters: [] })) },
+                        { classId: String(number), className: `Class ${number}`, name: 'Commerce', subjects: ['Accountancy', 'Business Studies', 'Economics', 'Mathematics', 'English'].map(s => ({ name: s, chapters: [] })) },
+                        { classId: String(number), className: `Class ${number}`, name: 'Humanities / Arts', subjects: ['History', 'Political Science', 'Geography', 'Economics', 'Sociology', 'Psychology', 'English'].map(s => ({ name: s, chapters: [] })) }
+                    );
+                });
+            }
             return true;
         } catch (error) { console.warn('Academic structure:', error.message); return false; }
     }
