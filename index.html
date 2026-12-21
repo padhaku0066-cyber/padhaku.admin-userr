@@ -1762,9 +1762,23 @@
             </div>
         </section>`;
     }
-
     function renderSeniorClassDetail(container, classId) {
+        const streams = getSeniorStreams(classId);
         const className = streams[0]?.className || `Class ${classId}`;
+
+        if (!streams || !streams.length) {
+            container.innerHTML = `<section class="section"><div class="container">
+                <button class="btn btn-navy" style="margin-bottom:1.5rem;" onclick="goBack()">← Back</button>
+                <h2 class="section-title">${esc(className)}</h2>
+                <div class="card" style="text-align:center;padding:2rem;">
+                    <div style="font-size:3rem;margin-bottom:.5rem;">🎓</div>
+                    <h3>Streams load nahi ho paaye</h3>
+                    <p style="color:var(--gray-500);">Admin panel → Subjects & Chapters mein Class ${esc(classId)} ke streams/subjects add karein.</p>
+                </div>
+            </div></section>`;
+            return;
+        }
+
         container.innerHTML = `<section class="section"><div class="container">
             <button class="btn btn-navy" style="margin-bottom:1.5rem;" onclick="goBack()">← Back</button>
             <h2 class="section-title">${esc(className)}</h2>
@@ -1785,6 +1799,7 @@
             </div>
         </div></section>`;
     }
+    
     function renderStreamDetail(container, token) {
         const parts = String(token || '').split('|');
         const classId = parts[0];
