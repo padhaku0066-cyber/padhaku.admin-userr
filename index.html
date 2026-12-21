@@ -2239,28 +2239,28 @@
     }
 
     // ==================== BOTTOM NAV ====================
-    function renderBottomNav() {
-        const nav = document.getElementById('studentBottomNav');
-        if (!nav) return;
-        nav.innerHTML = `
-            <button class="bn-item ${currentPage === 'home' ? 'active' : ''}" onclick="navigate('home')">
-                <span class="bn-icon">🏠</span><span>Home</span>
-            </button>
-           <button class="bn-item ${currentPage === 'classes' || currentPage === 'classes11' || currentPage === 'all-classes' || currentPage === 'exams' ? 'active' : ''}" onclick="navigate('all-classes')">
-    <span class="bn-icon">📚</span><span>Courses</span>
-</button> 
-            <button class="bn-item bn-center" onclick="navigate('videos')">
-                <span class="bn-play-circle">▶</span>
-                <span class="bn-center-lbl">Learn</span>
-            </button>
-            <button class="bn-item ${currentPage === 'roadmaps' ? 'active' : ''}" onclick="navigate('roadmaps')">
-                <span class="bn-icon">📅</span><span>Schedule</span>
-            </button>
-            <button class="bn-item ${currentPage === 'profile' ? 'active' : ''}" onclick="currentUser ? navigate('profile') : openLogin('login')">
-                <span class="bn-icon">👤</span><span>Profile</span>
-            </button>
-        `;
-    }
+   function renderBottomNav() {
+    const nav = document.getElementById('studentBottomNav');
+    if (!nav) return;
+    nav.innerHTML = `
+        <button class="bn-item ${currentPage === 'home' ? 'active' : ''}" onclick="navigate('home')">
+            <span class="bn-icon">🏠</span><span>Home</span>
+        </button>
+        <button class="bn-item ${currentPage === 'classes' || currentPage === 'classes11' || currentPage === 'all-classes' || currentPage === 'exams' ? 'active' : ''}" onclick="navigate('all-classes')">
+            <span class="bn-icon">📚</span><span>Courses</span>
+        </button>
+        <button class="bn-item bn-center" onclick="navigate('videos')">
+            <span class="bn-play-circle">▶</span>
+            <span class="bn-center-lbl">Learn</span>
+        </button>
+        <button class="bn-item ${currentPage === 'roadmaps' ? 'active' : ''}" onclick="navigate('roadmaps')">
+            <span class="bn-icon">📅</span><span>Schedule</span>
+        </button>
+        <button class="bn-item ${currentPage === 'profile' ? 'active' : ''}" onclick="currentUser ? navigate('profile') : openLogin('login')">
+            <span class="bn-icon">👤</span><span>Profile</span>
+        </button>
+    `;
+}
 
     // ==================== SKILL PAGES ====================
     function renderSkillHome(container) {
