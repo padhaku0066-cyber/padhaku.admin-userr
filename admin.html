@@ -1234,7 +1234,6 @@
         const classes = subjectManager.structure?.classes || [];
         return `<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;">${classes.map((c, i) => `<button class="btn ${i === subjectManager.classIndex ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="subjectSelectClass(${i})">${esc(c.name)}</button>`).join('')}</div>`;
     }
-
     function renderChaptersViewHTML({ className, subject, chapters, streamName = '', isStream = false }) {
         const si = subjectManager.subjectIndex, stIdx = subjectManager.streamIndex;
         const addChapterFn = isStream ? `subjectAddStreamChapter(${stIdx}, ${si})` : `subjectAddChapter(${si})`;
@@ -1247,11 +1246,11 @@
                     </div>
                     <button class="btn btn-gold" onclick="${addChapterFn}">+ Add Chapter</button>
                 </div>
-                ${chapters.length ? chapters.map(ch => {
+                ${chapters.length ? chapters.map((ch, chIdx) => {
                     const chapterResources = subjectResources(className, subject.name, ch, streamName);
-                    const renameFn = isStream ? `subjectRenameStreamChapter(${stIdx}, ${si}, decodeURIComponent('${encodeURIComponent(ch)}'))` : `subjectRenameChapter(${si}, decodeURIComponent('${encodeURIComponent(ch)}'))`;
-                    const deleteFn = isStream ? `subjectDeleteStreamChapter(${stIdx}, ${si}, decodeURIComponent('${encodeURIComponent(ch)}'))` : `subjectDeleteChapter(${si}, decodeURIComponent('${encodeURIComponent(ch)}'))`;
-                    const addResFn = isStream ? `subjectAddStreamResource(${stIdx}, ${si}, decodeURIComponent('${encodeURIComponent(ch)}'))` : `subjectAddResource(${si}, decodeURIComponent('${encodeURIComponent(ch)}'))`;
+                    const renameFn = isStream ? `subjectRenameStreamChapter(${stIdx}, ${si}, ${chIdx})` : `subjectRenameChapter(${si}, ${chIdx})`;
+                    const deleteFn = isStream ? `subjectDeleteStreamChapter(${stIdx}, ${si}, ${chIdx})` : `subjectDeleteChapter(${si}, ${chIdx})`;
+                    const addResFn = isStream ? `subjectAddStreamResource(${stIdx}, ${si}, ${chIdx})` : `subjectAddResource(${si}, ${chIdx})`;
                     return `
                         <div style="border:1px solid var(--navy-100);border-radius:12px;padding:14px;margin-bottom:12px;">
                             <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;">
