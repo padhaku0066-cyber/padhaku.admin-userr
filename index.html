@@ -1302,18 +1302,38 @@
     function openTeamToken(token) { const id = navValue(token); if (id === null) return; navigate('team-detail', id); }
     function openImageFullToken(token, title) { const url = navValue(token); if (url) openImageFull(url, title); }
     function normalizeAcademicValue(value) { return String(value ?? '').trim().replace(/\s+/g, ' ').toLowerCase(); }
-    function resourceBelongsToClassSubject(resource, classData, subjectName, streamName = null) {
+        function resourceBelongsToClassSubject(resource, classData, subjectName, streamName = null) {
         const norm = normalizeAcademicValue;
         const rClass = norm(resource?.class), rClassId = norm(resource?.class_id);
         const cName = norm(classData?.name), cNameN = norm(String(classData?.name || '').replace(/^class\s*/i, '')), cId = norm(classData?.id);
+
+        // Class match: "Class 11", "11", class_id, ya class number — sab handle karo
         const classMatches = rClass === cName || rClass === cNameN || rClass === cId || rClassId === cId;
+
+        // Subject match
         const subjectMatches = norm(resource?.subject) === norm(subjectName);
-        const streamMatches = streamName === null ? true : norm(resource?.stream) === norm(streamName);
+
+        // Stream match — agar streamName null/empty hai to bhi allow karo (purane materials ke liye)
+        const rStream = norm(resource?.stream);
+        const streamMatches = (streamName === null || streamName === undefined || streamName === '') 
+            ? true 
+            : (rStream === norm(streamName) || !rStream);
+
         return classMatches && subjectMatches && streamMatches;
     }
-    function getChapterResources(classData, subjectName, chapter, streamName = null) {
-        const t = normalizeAcademicValue(chapter);
-        return resources.filter(r => resourceBelongsToClassSubject(r, classData, subjectName, streamName) && normalizeAcademicValue(r.chapter) === t);
+       function getSubjectChapters(classData, subject, streamName = null) {
+        const configured = Array.isArray(subject?.chapters) ? subject.chapters : [];
+        const configuredNames = configured.map(x => typeof x === 'string' ? x : x?.name).filter(Boolean);
+        
+        // Dynamic chapters sirf wahi dikhao jo configured me nahi hain
+        const normConfigured = configuredNames.map(n => normalizeAcademicValue(n));
+        const dynamic = resources
+            .filter(r => resourceBelongsToClassSubject(r, classData, subject?.name, streamName) && r.chapter)
+            .map(r => String(r.chapter).trim())
+            .filter(Boolean)
+            .filter(ch => !normConfigured.includes(normalizeAcademicValue(ch)));
+        
+        return [...new Set([...configuredNames, ...dynamic])];
     }
     function getSubjectChapters(classData, subject, streamName = null) {
         const configured = Array.isArray(subject?.chapters) ? subject.chapters : [];
