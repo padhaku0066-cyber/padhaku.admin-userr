@@ -1247,11 +1247,10 @@
                     <button class="btn btn-gold" onclick="${addChapterFn}">+ Add Chapter</button>
                 </div>
                 ${chapters.length ? chapters.map((ch, chIdx) => {
-                    const chapterResources = subjectResources(className, subject.name, ch, streamName);
-                    const renameFn = isStream ? `subjectRenameStreamChapter(${stIdx}, ${si}, ${chIdx})` : `subjectRenameChapter(${si}, ${chIdx})`;
-                    const deleteFn = isStream ? `subjectDeleteStreamChapter(${stIdx}, ${si}, ${chIdx})` : `subjectDeleteChapter(${si}, ${chIdx})`;
-                    const addResFn = isStream ? `subjectAddStreamResource(${stIdx}, ${si}, ${chIdx})` : `subjectAddResource(${si}, ${chIdx})`;
-                    return `
+                  const safeCh = String(ch).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+const renameFn = isStream ? `subjectRenameStreamChapter(${stIdx}, ${si}, '${safeCh}')` : `subjectRenameChapter(${si}, '${safeCh}')`;
+const deleteFn = isStream ? `subjectDeleteStreamChapter(${stIdx}, ${si}, '${safeCh}')` : `subjectDeleteChapter(${si}, '${safeCh}')`;
+const addResFn = isStream ? `subjectAddStreamResource(${stIdx}, ${si}, '${safeCh}')` : `subjectAddResource(${si}, '${safeCh}')`;
                         <div style="border:1px solid var(--navy-100);border-radius:12px;padding:14px;margin-bottom:12px;">
                             <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;">
                                 <div><strong style="font-size:1.02rem;">📖 ${esc(ch)}</strong><span class="badge" style="margin-left:.5rem;">${chapterResources.length} Resources</span></div>
