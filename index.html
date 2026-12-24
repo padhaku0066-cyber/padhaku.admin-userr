@@ -1142,19 +1142,29 @@
             return true;
         } catch (e) { console.error('CA:', e.message); return false; }
     }
-    async function loadRoadmapsFromSupabase() {
+        async function loadRoadmapsFromSupabase() {
         if (!supabaseClient) return false;
         try {
             const { data, error } = await supabaseClient.from('roadmaps').select('*').eq('published', true);
             if (error) throw error;
             const publishedRoadmaps = data || [];
-            const roadmapIds = publishedRoadmaps.map(r => r.id);
-            let steps = [];
-            if (roadmapIds.length) {
-                const { data: sd, error: se } = await supabaseClient.from('roadmap_steps').select('*').in('roadmap_id', roadmapIds).order('step_order', { ascending: true });
-                if (se) throw se;
-                steps = sd || [];
-            }
+            // PDF-only roadmaps — roadmap_steps fetch karne ki zaroorat nahi hai
+            roadmaps = publishedRoadmaps.map(item => ({
+                id: item.id,
+                name: item.exam_name || item.name || 'Untitled',
+                duration: item.duration || '',
+                difficulty: item.difficulty || 'Medium',
+                description: item.description || '',
+                diagram_url: item.diagram_url || '',
+                pdf_url: item.pdf_url || '',
+                steps: []
+            }));
+            return true;
+        } catch (e) {
+            console.error('Roadmaps:', e.message);
+            return false;
+        }
+    }
             roadmaps = publishedRoadmaps.map(item => ({ id: item.id, name: item.exam_name || item.name || 'Untitled', duration: item.duration || '', difficulty: item.difficulty || 'Medium', description: item.description || '', diagram_url: item.diagram_url || '', steps: steps.filter(s => String(s.roadmap_id) === String(item.id)).map(s => ({ month: s.month || '', title: s.title || '', subjects: Array.isArray(s.subjects) ? s.subjects : [], topics: Array.isArray(s.topics) ? s.topics : [] })) }));
             return true;
         } catch (e) { console.error('Roadmaps:', e.message); return false; }
