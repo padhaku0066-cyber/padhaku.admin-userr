@@ -1928,9 +1928,11 @@ if (result.error && /download_url/i.test(result.error.message || '') && !/stream
     // ==================== INIT ====================
     checkSession();
     if (supabaseClient) {
-        supabaseClient.auth.onAuthStateChange(async (_event, session) => {
-            if (session?.user && !currentUser) await verifyAdmin(session.user);
-        });
+supabaseClient.auth.onAuthStateChange((_event, session) => {
+    if (session?.user && !currentUser) {
+        setTimeout(() => { verifyAdmin(session.user); }, 0);
+    }
+});
     }
     </script>
 </body>
