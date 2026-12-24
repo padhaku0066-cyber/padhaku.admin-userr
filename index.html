@@ -1327,18 +1327,24 @@
     }
     return classMatches && subjectMatches && streamMatches;
 }
-   function getChapterResources(classData, subjectName, chapter, streamName = null) {
+function extractChapterNumber(str) {
+    const m = String(str || '').match(/\d+/);
+    return m ? String(Number(m[0])) : '';
+}
+function getChapterResources(classData, subjectName, chapter, streamName = null) {
     const t = normalizeAcademicValue(chapter);
-    if (!t) return [];
+    const tNum = extractChapterNumber(chapter);
     return resources.filter(r => {
         if (!resourceBelongsToClassSubject(r, classData, subjectName, streamName)) return false;
         const rc = normalizeAcademicValue(r.chapter);
         if (!rc) return false;
-        // Exact match
+        // 1. Exact match
         if (rc === t) return true;
-        // "Chapter-14 wave" vs "14 wave" / "Chapter 14" jaise variants match karo
-        const stripChapter = s => s.replace(/^chapter[\s\-–—]*/i, '').trim();
-        if (stripChapter(rc) === stripChapter(t)) return true;
+        // 2. Agar resource me sirf number hai (1, 2, 4) aur chapter "Chapter-1 ..." hai
+        if (tNum && /^\d+$/.test(rc) && String(Number(rc)) === tNum) return true;
+        // 3. Agar dono me chapter number same hai
+        const rcNum = extractChapterNumber(r.chapter);
+        if (tNum && rcNum && tNum === rcNum) return true;
         return false;
     });
 }
