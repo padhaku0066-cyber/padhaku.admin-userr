@@ -1661,34 +1661,7 @@
             </div>
         </div></section>`;
     }
-               function renderClasses11(container) {
-        const seniorClasses = [];
-        [11,12].forEach(n => {
-            const first = streams11.find(s => String(s.classId) === String(n));
-            if (!first) return;
-            seniorClasses.push({ id: first.classId, name: first.className, streams: getSeniorStreams(first.classId) });
-        });
-        container.innerHTML = `<section class="section"><div class="container">
-            <button class="btn btn-navy" style="margin-bottom:1.5rem;" onclick="goBack()">← Back</button>
-            <h2 class="section-title">Classes 11–12</h2>
-            <p class="section-subtitle">Select Class 11 or Class 12, then choose a stream.</p>
-            <div class="card-grid">
-                ${seniorClasses.map(c => {
-                    const classToken = navToken(c.id);
-                    return `<div class="card" onclick="openSeniorClassToken('${classToken}')">
-                        <div class="card-icon">🎓</div>
-                        <h3>${esc(c.name)}</h3>
-                        <p>${c.streams.length} Streams</p>
-                        <div style="display:flex;flex-wrap:wrap;gap:.25rem;margin-bottom:.75rem;">
-                            ${c.streams.slice(0,4).map(s => `<span class="badge">${esc(s.name)}</span>`).join('')}
-                        </div>
-                        <span style="color:var(--gold-600);font-weight:600;">View Streams →</span>
-                    </div>`;
-                }).join('')}
-            </div>
-        </div></section>`;
-    }
-
+              
     // ==================== ALL CLASSES 1-12 (Attractive Cards) ====================
     function renderAllClasses(container) {
         const seniorStreamsMap = {};
