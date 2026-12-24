@@ -1311,10 +1311,21 @@
         const streamMatches = streamName === null ? true : norm(resource?.stream) === norm(streamName);
         return classMatches && subjectMatches && streamMatches;
     }
-    function getChapterResources(classData, subjectName, chapter, streamName = null) {
-        const t = normalizeAcademicValue(chapter);
-        return resources.filter(r => resourceBelongsToClassSubject(r, classData, subjectName, streamName) && normalizeAcademicValue(r.chapter) === t);
-    }
+   function getChapterResources(classData, subjectName, chapter, streamName = null) {
+    const t = normalizeAcademicValue(chapter);
+    if (!t) return [];
+    return resources.filter(r => {
+        if (!resourceBelongsToClassSubject(r, classData, subjectName, streamName)) return false;
+        const rc = normalizeAcademicValue(r.chapter);
+        if (!rc) return false;
+        // Exact match
+        if (rc === t) return true;
+        // "Chapter-14 wave" vs "14 wave" / "Chapter 14" jaise variants match karo
+        const stripChapter = s => s.replace(/^chapter[\s\-–—]*/i, '').trim();
+        if (stripChapter(rc) === stripChapter(t)) return true;
+        return false;
+    });
+}
   function getSubjectChapters(classData, subject, streamName = null) {
     const configured = Array.isArray(subject?.chapters) ? subject.chapters : [];
     const configuredNames = configured
