@@ -1315,12 +1315,23 @@
         const t = normalizeAcademicValue(chapter);
         return resources.filter(r => resourceBelongsToClassSubject(r, classData, subjectName, streamName) && normalizeAcademicValue(r.chapter) === t);
     }
-    function getSubjectChapters(classData, subject, streamName = null) {
-        const configured = Array.isArray(subject?.chapters) ? subject.chapters : [];
-        const configuredNames = configured.map(x => typeof x === 'string' ? x : x?.name).filter(Boolean);
-        const dynamic = resources.filter(r => resourceBelongsToClassSubject(r, classData, subject?.name, streamName) && r.chapter).map(r => String(r.chapter).trim()).filter(Boolean);
-        return [...new Set([...configuredNames, ...dynamic])];
-    }
+  function getSubjectChapters(classData, subject, streamName = null) {
+    const configured = Array.isArray(subject?.chapters) ? subject.chapters : [];
+    const configuredNames = configured
+        .map(x => typeof x === 'string' ? x : x?.name)
+        .filter(Boolean)
+        .map(x => String(x).trim());
+    const dynamic = resources
+        .filter(r => resourceBelongsToClassSubject(r, classData, subject?.name, streamName) && r.chapter)
+        .map(r => String(r.chapter).trim())
+        .filter(ch => {
+            if (!ch) return false;
+            // Sirf pure number (0, 2, 3) ya empty chapters ko filter karo
+            if (/^\d+$/.test(ch)) return false;
+            return true;
+        });
+    return [...new Set([...configuredNames, ...dynamic])];
+}  
     function getSubjectResourceCount(classData, subjectName, streamName = null) {
         return resources.filter(r => resourceBelongsToClassSubject(r, classData, subjectName, streamName)).length;
     }
