@@ -1303,14 +1303,30 @@
     function openImageFullToken(token, title) { const url = navValue(token); if (url) openImageFull(url, title); }
     function normalizeAcademicValue(value) { return String(value ?? '').trim().replace(/\s+/g, ' ').toLowerCase(); }
     function resourceBelongsToClassSubject(resource, classData, subjectName, streamName = null) {
-        const norm = normalizeAcademicValue;
-        const rClass = norm(resource?.class), rClassId = norm(resource?.class_id);
-        const cName = norm(classData?.name), cNameN = norm(String(classData?.name || '').replace(/^class\s*/i, '')), cId = norm(classData?.id);
-        const classMatches = rClass === cName || rClass === cNameN || rClass === cId || rClassId === cId;
-        const subjectMatches = norm(resource?.subject) === norm(subjectName);
-        const streamMatches = streamName === null ? true : norm(resource?.stream) === norm(streamName);
-        return classMatches && subjectMatches && streamMatches;
+    const norm = normalizeAcademicValue;
+    const rClass = norm(resource?.class), rClassId = norm(resource?.class_id);
+    const cName = norm(classData?.name), cNameN = norm(String(classData?.name || '').replace(/^class\s*/i, '')), cId = norm(classData?.id);
+    const classMatches =
+        !rClass && !rClassId ? false :
+        rClass === cName || rClass === cNameN || rClass === cId ||
+        rClassId === cId || rClassId === cNameN ||
+        (cName && rClass && cName.includes(rClass)) ||
+        (rClass && cId && rClass.endsWith(cId));
+    const subjectMatches = norm(resource?.subject) === norm(subjectName);
+    let streamMatches = true;
+    if (streamName !== null && streamName !== undefined && String(streamName).trim()) {
+        const rStream = norm(resource?.stream);
+        if (rStream) {
+            streamMatches = rStream === norm(streamName) ||
+                            rStream.includes(norm(streamName)) ||
+                            norm(streamName).includes(rStream);
+        } else {
+            // Resource me stream set nahi hai — allow karo
+            streamMatches = true;
+        }
     }
+    return classMatches && subjectMatches && streamMatches;
+}
    function getChapterResources(classData, subjectName, chapter, streamName = null) {
     const t = normalizeAcademicValue(chapter);
     if (!t) return [];
