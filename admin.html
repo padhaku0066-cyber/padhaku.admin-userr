@@ -541,27 +541,38 @@
                 <option value="normal" ${n?.priority !== 'high' ? 'selected' : ''}>Normal</option>
                 <option value="high" ${n?.priority === 'high' ? 'selected' : ''}>High (Important badge)</option>
             </select></div>
-            ${adminImageField({label:'Notice Image', inputId:'noticeImageUrl', value:n?.image_url, folder:'notices/images', previewId:'noticeImagePreview'})}
             <div class="form-group"><label style="display:flex;align-items:center;gap:0.5rem;"><input type="checkbox" id="noticePublished" ${n?.published !== false ? 'checked' : ''}> Published</label></div>`;
     }
-    async function saveNotice(id) {
-        const payload = {
-            title: document.getElementById('noticeTitle').value.trim(),
-            description: document.getElementById('noticeDescription').value.trim(),
-            priority: document.getElementById('noticePriority').value,
-            image_url: document.getElementById('noticeImageUrl').value.trim(),
-            published: document.getElementById('noticePublished').checked,
-            created_at: new Date().toISOString()
-        };
-        if (!payload.title) { showToast('Title required', 'error'); return; }
-        try {
-            let result = id ? await supabaseClient.from('notices').update(payload).eq('id', id) : await supabaseClient.from('notices').insert(payload).select();
-            if (result.error) throw result.error;
-            document.querySelector('.modal-overlay')?.remove();
-            showToast('Notice saved!', 'success');
-            switchPage('notices');
-        } catch (e) { showToast('Error: ' + friendlyError(e), 'error'); }
+   
+async function saveNotice(id) {
+    const payload = {
+        title: document.getElementById('noticeTitle').value.trim(),
+        description: document.getElementById('noticeDescription').value.trim(),
+        priority: document.getElementById('noticePriority').value,
+        published: document.getElementById('noticePublished').checked
+    };
+
+    if (!payload.title) {
+        showToast('Title required', 'error');
+        return;
     }
+
+    try {
+        const result = id
+            ? await supabaseClient.from('notices').update(payload).eq('id', id)
+            : await supabaseClient.from('notices').insert(payload);
+
+        if (result.error) throw result.error;
+
+        document.querySelector('.modal-overlay')?.remove();
+        showToast('Notice saved!', 'success');
+        switchPage('notices');
+
+    } catch (e) {
+        showToast('Error: ' + friendlyError(e), 'error');
+    }
+}
+
     async function deleteNotice(id) {
         if (!confirm('Delete this notice?')) return;
         try { const { error } = await supabaseClient.from('notices').delete().eq('id', id); if (error) throw error; showToast('Deleted', 'success'); switchPage('notices'); }
