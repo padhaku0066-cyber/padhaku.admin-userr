@@ -2433,9 +2433,14 @@ function getChapterResources(classData, subjectName, chapter, streamName = null)
             <span class="bn-play-circle">▶</span>
             <span class="bn-center-lbl">Learn</span>
         </button>
-        <button class="bn-item ${currentPage === 'roadmaps' ? 'active' : ''}" onclick="navigate('roadmaps')">
-            <span class="bn-icon">📅</span><span>Schedule</span>
-        </button>
+<a class="bn-item"
+   href="https://armpublicschool716-hash.github.io/bbsinternational/"
+   target="_blank"
+   rel="noopener noreferrer"
+   style="text-decoration:none;">
+    <span class="bn-icon">🏫</span>
+    <span style="font-size:0.58rem;">Visit BBS Website</span>
+</a>
         <button class="bn-item ${currentPage === 'profile' ? 'active' : ''}" onclick="currentUser ? navigate('profile') : openLogin('login')">
             <span class="bn-icon">👤</span><span>Profile</span>
         </button>
