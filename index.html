@@ -422,7 +422,79 @@
 }
 
         .auth-logo { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1.7rem; font-weight: 800; letter-spacing: -0.5px; color: var(--auth-blue); margin-bottom: 1.75rem; }
-        .auth-logo .brand-icon { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #6ea8ff, #1a5fe0); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: #fff; }
+        .auth-logo {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.auth-brand-logo {
+    width: 230px;
+    max-width: 75%;
+    height: auto;
+    display: block;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 14px;
+    padding: 5px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+}
+       
+/* PADHAKU PREMIUM LOGIN BACKGROUND */
+
+#loginModal {
+    background:
+        radial-gradient(ellipse at 15% 20%, rgba(37,99,235,.22), transparent 45%),
+        radial-gradient(ellipse at 85% 80%, rgba(14,165,233,.15), transparent 45%),
+        linear-gradient(135deg, #070d1b, #101d35 55%, #080d19) !important;
+
+    position: fixed !important;
+    isolation: isolate;
+}
+
+/* Background watermark */
+#loginModal::before {
+    content: "PADHAKU";
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: clamp(65px, 15vw, 190px);
+    font-weight: 1000;
+    letter-spacing: 12px;
+
+    color: rgba(255,255,255,0.035);
+    transform: rotate(-15deg);
+
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* Premium login card */
+#loginModal .modal {
+    background: rgba(15,27,49,0.90) !important;
+    border: 1px solid rgba(125,170,255,0.22);
+    border-radius: 24px !important;
+
+    box-shadow:
+        0 25px 80px rgba(0,0,0,0.45),
+        0 0 35px rgba(59,130,246,0.12) !important;
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+/* Mobile logo size */
+@media (max-width: 600px) {
+    .auth-brand-logo {
+        width: 190px;
+    }
+}
+ 
         .auth-field { width: 100%; margin-bottom: 1rem; position: relative; }
         .auth-input { width: 100%; background: var(--auth-input); border: 1px solid var(--auth-border); border-radius: 12px; padding: 0.95rem 1.1rem; color: var(--auth-text); font-size: 0.95rem; outline: none; transition: border 0.2s, box-shadow 0.2s; font-family: inherit; }
         .auth-input::placeholder { color: var(--auth-muted); }
@@ -792,7 +864,13 @@
         <div class="modal">
             <button class="modal-close" onclick="closeLogin()">&times;</button>
             <div id="authStep">
-                <div class="auth-logo"><span class="brand-icon">🐋</span><span>padhaku</span></div>
+                <div class="auth-logo">
+      <img
+           src="./padhaku-logo.png"
+           alt="PADHAKU Original Logo"
+           class="auth-brand-logo"
+        >
+     </div>
                 <p id="authSubtitle" style="display:none;color:var(--gray-500);margin-bottom:1rem;">2 free resources dekhne ke baad login karein.</p>
                 <h2 id="authTitle" style="display:none;">Student Portal</h2>
                 <div class="auth-field">
